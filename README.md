@@ -65,11 +65,15 @@
 
 ## 技术栈
 
-- **Next.js 16**（App Router + Turbopack，静态导出到 `out/`）
-- **React 19** + **TypeScript**
-- **Tailwind CSS v4**（`@theme` 设计令牌，无组件库）
+- **Next.js 16.5**（App Router + Turbopack，静态导出到 `out/`）
+- **React 19.3** + **TypeScript 6**（7.x 暂不可用，见下）
+- **Tailwind CSS v4.3**（`@theme` 设计令牌，无组件库）
 - 纯前端：任务数据随站点发布，打卡记录存在 `localStorage`
 - 分享图：原生 Canvas 手绘，不依赖 html2canvas 等第三方库
+
+> TypeScript 停在 6.0.x：随 `eslint-config-next` 分发的 typescript-eslint 明确拒绝 TS 7
+> （`typescript-eslint does not support TS 7.0`），且其 peer 声明是 `>=4.8.4 <6.1.0`。
+> 等 upstream 放开后再升，`dependabot.yml` 已把这段区间忽略掉。
 
 ## 本地运行
 

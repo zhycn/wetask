@@ -11,19 +11,19 @@
     "check:all": "npm run lint && npm run typecheck && npm run build"
   },
   "dependencies": {
-    "next": "16.5.2",
+    "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.5",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "eslint": "^10",
-    "eslint-config-next": "16.5.2",
+    "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.5",
-    "typescript": "^5"
+    "typescript": "6.0.3"
   },
   "engines": {
     "node": ">=22",
