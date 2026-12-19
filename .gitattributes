@@ -1,0 +1,3 @@
+# 全仓强制 LF 检出，与 .editorconfig 对齐，
+# 避免 Windows autocrlf 检出 CRLF 造成整仓 diff 噪声。
+* text=auto eol=lf
