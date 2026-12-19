@@ -14,7 +14,10 @@ export function PwaRegister() {
     if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
     const register = () => {
       navigator.serviceWorker
-        .register(`${BASE_PATH}/sw.js`, { scope: `${BASE_PATH}/` })
+        .register(`${BASE_PATH}/sw.js`, {
+          scope: `${BASE_PATH}/`,
+          updateViaCache: "none",
+        })
         .catch(() => {
           /* 注册失败不影响正常使用 */
         });

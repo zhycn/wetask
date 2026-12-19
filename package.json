@@ -13,7 +13,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/build-sw.mjs",
     "start": "node scripts/serve.mjs",
     "lint": "eslint --max-warnings=0",
     "lint:md": "markdownlint-cli2",
