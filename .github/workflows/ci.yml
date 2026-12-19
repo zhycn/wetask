@@ -1,0 +1,38 @@
+name: ci
+
+# PR 上的门禁；同时被 pages.yml 以 workflow_call 复用，
+# 避免 push 到 main 时把同一套全量检查跑两遍。
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# 同一 PR/分支只保留最新一次运行：PR 上取消旧运行，main 上让当前运行收尾。
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # lint + tsc + 静态导出，三件事都在这一条里，PR 与 Pages 门禁跑的是同一套。
+      - name: Check
+        run: npm run check:all
