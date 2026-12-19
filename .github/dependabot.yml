@@ -31,14 +31,20 @@ updates:
       include: "scope"
     open-pull-requests-limit: 5
     # 工具链大版本一律人工评估后再放开：
-    # - @types/node 必须与 engines 的 Node 下限对齐，不能跟着 latest 走
-    # - TypeScript / Next / Tailwind 的大版本与当前构建链兼容性未验证
+    # - @types/node 跟着本地 Node（26.x）走，但大版本仍需与 engines 下限一起判断
+    # - TypeScript 卡在 6.x：typescript-eslint（随 eslint-config-next 分发）
+    #   明确拒绝 TS 7，见 https://github.com/typescript-eslint/typescript-eslint/issues/10940
+    # - Next / Tailwind 的大版本与当前构建链兼容性未验证
     # 删除某个 ignore 条目即可恢复该依赖的大版本 PR。
     ignore:
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
+      # typescript-eslint 的 peer 是 ">=4.8.4 <6.1.0"，6.1 起会被 npm 判为冲突。
+      # typescript-eslint 放开支持后，删掉这条即可恢复。
+      - dependency-name: "typescript"
+        versions: [">=6.1.0"]
       - dependency-name: "next"
         update-types: ["version-update:semver-major"]
       - dependency-name: "eslint-config-next"
