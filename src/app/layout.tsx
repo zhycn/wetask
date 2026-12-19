@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { PwaRegister } from "@/components/pwa-register";
+import { BASE_PATH, SITE_URL } from "@/lib/site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://wetask.cc"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "WeTask · 不知道做什么时，上 WeTask",
     template: "%s · WeTask",
@@ -27,19 +28,27 @@ export const metadata: Metadata = {
   authors: [{ name: "WeTask" }],
   creator: "WeTask",
   alternates: { canonical: "/" },
+  // 图标用显式地址并手拼 BASE_PATH：静态导出下元数据里的图标链接不会自动加上子路径，
+  // 而 app/apple-icon.png 在 GitHub Pages 上位于 /<repo>/ 之下。分享图交给 metadataBase 解析。
+  icons: {
+    icon: [{ url: `${BASE_PATH}/icon.svg`, type: "image/svg+xml" }],
+    apple: [{ url: `${BASE_PATH}/apple-icon.png`, sizes: "180x180", type: "image/png" }],
+  },
   openGraph: {
     type: "website",
     locale: "zh_CN",
-    url: "https://wetask.cc",
+    url: SITE_URL,
     siteName: "WeTask",
     title: "WeTask · 不知道做什么时，上 WeTask",
     description:
       "67 个 5–25 分钟就能做完的微任务，抽一个、做完、勾一下。开箱即用的打卡任务池，无需注册。",
+    images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "WeTask · 不知道做什么时，上 WeTask" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "WeTask · 不知道做什么时，上 WeTask",
     description: "67 个 5–25 分钟就能做完的微任务，抽一个、做完、勾一下。",
+    images: ["/opengraph-image.png"],
   },
   robots: { index: true, follow: true },
   applicationName: "WeTask",

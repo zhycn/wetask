@@ -1,10 +1,14 @@
 import { ImageResponse } from "next/og";
+import { SITE_LABEL } from "@/lib/site";
+
+// 静态导出（GitHub Pages）下，图片路由必须在构建期产出。
+export const dynamic = "force-static";
 
 export const alt = "WeTask · 不知道做什么时，上 WeTask";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OpengraphImage() {
+export async function GET() {
   return new ImageResponse(
     (
       <div
@@ -106,7 +110,7 @@ export default function OpengraphImage() {
               {label}
             </div>
           ))}
-          <div style={{ marginLeft: "auto", fontSize: 24, color: "#8b8377" }}>wetask.cc</div>
+          <div style={{ marginLeft: "auto", fontSize: 24, color: "#8b8377" }}>{SITE_LABEL}</div>
         </div>
       </div>
     ),

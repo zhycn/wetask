@@ -6,7 +6,7 @@
 
 ![WeTask 首页](docs/desktop.png)
 
-- 站点：wetask.cc
+- 站点：<https://zhycn.github.io/wetask/>（自定义域名 wetask.cc 尚未接入）
 - 定位：微任务打卡与激励
 - 数据：全部保存在浏览器 localStorage，无后端、无数据库、无账号、无追踪
 
@@ -65,7 +65,7 @@
 
 ## 技术栈
 
-- **Next.js 16**（App Router + Turbopack + Cache Components）
+- **Next.js 16**（App Router + Turbopack，静态导出到 `out/`）
 - **React 19** + **TypeScript**
 - **Tailwind CSS v4**（`@theme` 设计令牌，无组件库）
 - 纯前端：任务数据随站点发布，打卡记录存在 `localStorage`
@@ -76,8 +76,8 @@
 ```bash
 npm install
 npm run dev     # http://localhost:3000
-npm run build   # 生产构建
-npm run start   # 本地预览生产包
+npm run build   # 产出静态站点到 out/
+npm run start   # 本地预览 out/（scripts/serve.mjs，不是 next start）
 npm run lint    # ESLint
 ```
 
@@ -148,14 +148,30 @@ export const study: TaskList = {
 
 ## 部署
 
-静态部署即可，推荐 Vercel + 自有域名：
+全站是静态产物（`output: "export"`），构建输出在 `out/`，任何静态托管都能跑。
 
-```bash
-npm i -g vercel
-vercel --prod
-```
+### GitHub Pages（当前线上）
 
-然后在 Vercel 项目里绑定 `wetask.cc`，用 Cloudflare 托管 DNS 即可获得更稳定的国内访问。全站为静态产物，无需环境变量与数据库。
+线上地址：<https://zhycn.github.io/wetask/>
+
+推送到 `main` 即自动部署，见 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)：安装依赖 → `npm run build` → 上传 `out/` → 发布 Pages。
+
+站点地址只有一个来源：构建期的 `NEXT_PUBLIC_SITE_URL`。Actions 用 `configure-pages` 算出的 Pages 地址注入它，`next.config.ts` 再从中推导子路径（`/wetask`），所以 canonical、`sitemap.xml`、`robots.txt`、`manifest.webmanifest`、图标、分享图都不会指向 404。
+
+因为部署在子路径下，有几处必须跟着走，改代码时别漏：
+
+| 位置 | 处理方式 |
+| --- | --- |
+| 页面与静态资源 | `basePath` 自动加前缀，`next/link` 无需改动 |
+| manifest 的 `start_url` / `icons` | 手拼 `BASE_PATH`（`src/lib/site.ts`） |
+| `metadata.icons`、`sw.js` 注册 | 手拼 `BASE_PATH`，否则会去域名根目录找 |
+| `public/.nojekyll` | 让 Pages 保留 `_next/` 目录，缺了整站白屏 |
+
+把站点换到自有域名（如 `wetask.cc`）时，只要在构建环境把 `NEXT_PUBLIC_SITE_URL` 设成 `https://wetask.cc`，子路径会自动变成空，代码不用改。
+
+### 其它平台
+
+同一份 `out/` 也能直接丢到 Vercel / Cloudflare Pages / 任意静态服务器；不设 `NEXT_PUBLIC_SITE_URL` 时默认按 `https://wetask.cc` 生成元数据。
 
 `public/sw.js` 会缓存页面外壳与静态资源：断网时仍可打开已访问过的页面并继续打卡（数据在 localStorage），下次联网自动更新。Service Worker 只在生产环境注册，不影响本地开发。
 

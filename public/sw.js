@@ -1,6 +1,8 @@
 /* WeTask service worker：让这个每天都要打开的小站可以离线使用。 */
-const VERSION = "wetask-v1";
-const PRECACHE = ["/", "/icon.svg", "/manifest.webmanifest"];
+const VERSION = "wetask-v2";
+// 站点可能部署在子路径下（GitHub Pages），相对路径以 SW 自身位置为基准解析。
+const SCOPE = new URL("./", self.location).pathname;
+const PRECACHE = [`${SCOPE}`, `${SCOPE}icon.svg`, `${SCOPE}manifest.webmanifest`];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -41,7 +43,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => put(request, response))
-        .catch(async () => (await caches.match(request)) || (await caches.match("/")) || Response.error()),
+        .catch(async () => (await caches.match(request)) || (await caches.match(SCOPE)) || Response.error()),
     );
     return;
   }

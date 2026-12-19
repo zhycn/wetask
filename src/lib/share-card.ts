@@ -1,4 +1,5 @@
 import { formatDateLabel } from "./date";
+import { SITE_LABEL } from "./site";
 import type { Stats } from "./progress";
 import type { TaskList } from "@/data/types";
 
@@ -120,7 +121,7 @@ export async function renderShareCard(
   ctx.fillStyle = INK_SOFT;
   font(ctx, 24, 500);
   ctx.textAlign = "right";
-  ctx.fillText("wetask.cc", W - PAD, 126);
+  ctx.fillText(SITE_LABEL, W - PAD, 126);
   ctx.textAlign = "left";
 
   // 标题
@@ -306,5 +307,5 @@ export function buildShareText(stats: Stats): string {
     if (stats.minutes > 0) parts.push(`投入约 ${stats.minutes} 分钟`);
   }
   const head = parts.join("，").replace(/，投入/, "、投入");
-  return `${head}。今天已完成 ${stats.todayDone} 项。不知道做什么时，上 WeTask → wetask.cc`;
+  return `${head}。今天已完成 ${stats.todayDone} 项。不知道做什么时，上 WeTask → ${SITE_LABEL}`;
 }
