@@ -59,12 +59,7 @@ export function TaskPicker({
   }, [open, onReroll, onComplete]);
 
   return (
-    <Modal
-      open={open}
-      onClose={onClose}
-      labelledBy="picker-title"
-      className="sm:max-w-[452px]"
-    >
+    <Modal open={open} onClose={onClose} labelledBy="picker-title" className="sm:max-w-[452px]">
       <div
         aria-hidden="true"
         className="h-1.5 w-full shrink-0"
@@ -114,7 +109,8 @@ export function TaskPicker({
               <span className="text-ink-faint">做完就回来勾一下</span>
               {progress && progress.total > 0 && (
                 <span className="ml-auto text-ink-faint">
-                  今天这个领域 <span className="num font-semibold text-ink-soft">{progress.done}</span>/
+                  今天这个领域{" "}
+                  <span className="num font-semibold text-ink-soft">{progress.done}</span>/
                   {progress.total}
                 </span>
               )}

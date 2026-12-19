@@ -29,7 +29,9 @@ export function progressKeyFor(workspaceId: string): string {
 
 function safeRead(key: string, storage: "local" | "session" = "local"): string | null {
   try {
-    return storage === "local" ? window.localStorage.getItem(key) : window.sessionStorage.getItem(key);
+    return storage === "local"
+      ? window.localStorage.getItem(key)
+      : window.sessionStorage.getItem(key);
   } catch {
     return null;
   }
@@ -48,7 +50,7 @@ function newId(): string {
   return `ws_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
 }
 
-export function makeWorkspace(name: string, emoji = WORKSPACE_EMOJIS[0]): Workspace {
+export function makeWorkspace(name: string, emoji = WORKSPACE_EMOJIS[0] ?? "🌱"): Workspace {
   return {
     id: newId(),
     name: name.trim().slice(0, 12) || "未命名",
@@ -121,7 +123,9 @@ export function ensureWorkspaces(): { list: Workspace[]; activeId: string } {
   }
 
   const remembered = readActiveId();
-  const activeId = list.some((item) => item.id === remembered) ? (remembered as string) : list[0].id;
+  const activeId = list.some((item) => item.id === remembered)
+    ? (remembered as string)
+    : (list[0]?.id ?? "");
   if (activeId !== remembered) writeActiveId(activeId);
 
   return { list, activeId };
@@ -130,15 +134,19 @@ export function ensureWorkspaces(): { list: Workspace[]; activeId: string } {
 export function addWorkspace(name: string, emoji?: string): Workspace | null {
   const list = loadWorkspaces();
   if (list.length >= MAX_WORKSPACES) return null;
-  const workspace = makeWorkspace(name, emoji ?? WORKSPACE_EMOJIS[list.length % WORKSPACE_EMOJIS.length]);
+  const workspace = makeWorkspace(
+    name,
+    emoji ?? WORKSPACE_EMOJIS[list.length % WORKSPACE_EMOJIS.length],
+  );
   saveWorkspaces([...list, workspace]);
   return workspace;
 }
 
-export function updateWorkspaceMeta(id: string, patch: Partial<Pick<Workspace, "name" | "emoji">>): void {
-  saveWorkspaces(
-    loadWorkspaces().map((item) => (item.id === id ? { ...item, ...patch } : item)),
-  );
+export function updateWorkspaceMeta(
+  id: string,
+  patch: Partial<Pick<Workspace, "name" | "emoji">>,
+): void {
+  saveWorkspaces(loadWorkspaces().map((item) => (item.id === id ? { ...item, ...patch } : item)));
 }
 
 export function removeWorkspace(id: string): void {

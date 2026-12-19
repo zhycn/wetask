@@ -106,7 +106,7 @@ export function deleteWorkspace(id: string): boolean {
     emit();
     return true;
   }
-  const activeId = wasActive ? list[0].id : state.activeId;
+  const activeId = wasActive ? (list[0]?.id ?? state.activeId) : state.activeId;
   if (wasActive) {
     writeActiveId(activeId);
     switchProgressWorkspace(activeId);

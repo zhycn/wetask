@@ -9,7 +9,7 @@ import type { NextConfig } from "next";
  * - GitHub Actions：注入 `${{ steps.pages.outputs.base_url }}`，例如
  *   `https://zhycn.github.io/wetask`，子路径自动变成 `/wetask`
  */
-const siteUrl = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://wetask.cc");
+const siteUrl = new URL(process.env["NEXT_PUBLIC_SITE_URL"] || "https://wetask.cc");
 const basePath = siteUrl.pathname.replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {

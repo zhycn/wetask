@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  emptyHidden,
-  hiddenKeyFor,
-  loadHidden,
-  saveHidden,
-  type HiddenState,
-} from "./hidden";
+import { emptyHidden, hiddenKeyFor, loadHidden, saveHidden, type HiddenState } from "./hidden";
 import { currentWorkspaceId } from "./progress-store";
 
 /**

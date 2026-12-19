@@ -47,7 +47,12 @@ export function SharePreview({ dataUrl, filename, onClose, onToast }: Props) {
   };
 
   return (
-    <Modal open={Boolean(dataUrl)} onClose={onClose} labelledBy="share-title" className="sm:max-w-[400px]">
+    <Modal
+      open={Boolean(dataUrl)}
+      onClose={onClose}
+      labelledBy="share-title"
+      className="sm:max-w-[400px]"
+    >
       <header className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
         <div>
           <h2 id="share-title" className="text-[15px] font-semibold tracking-tight">

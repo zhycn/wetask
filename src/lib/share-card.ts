@@ -291,7 +291,11 @@ export async function renderShareCard(
   ctx.fillStyle = INK_SOFT;
   font(ctx, 23, 400);
   ctx.textAlign = "right";
-  ctx.fillText(`${pad2(new Date().getHours())}:${pad2(new Date().getMinutes())} 生成`, W - PAD, 1382);
+  ctx.fillText(
+    `${pad2(new Date().getHours())}:${pad2(new Date().getMinutes())} 生成`,
+    W - PAD,
+    1382,
+  );
   ctx.textAlign = "left";
 
   return canvas.toDataURL("image/png");

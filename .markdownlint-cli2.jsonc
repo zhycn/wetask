@@ -1,0 +1,8 @@
+{
+  "globs": ["**/*.md"],
+  "ignores": ["**/node_modules/**", "**/.next/**", "**/out/**"],
+  "config": {
+    "MD013": false,
+    "MD041": false,
+  },
+}

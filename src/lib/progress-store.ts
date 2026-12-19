@@ -8,11 +8,7 @@ import {
   toggleTask,
   type ProgressState,
 } from "./progress";
-import {
-  ensureWorkspaces,
-  progressKeyFor,
-  readActiveId,
-} from "./workspaces";
+import { ensureWorkspaces, progressKeyFor, readActiveId } from "./workspaces";
 
 /**
  * 打卡记录的「外部存储」，按空间隔离。

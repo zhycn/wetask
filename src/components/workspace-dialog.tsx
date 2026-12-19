@@ -5,12 +5,7 @@ import { allTasks } from "@/data";
 import type { MicroTask } from "@/data/types";
 import { useWorkspaces } from "@/hooks/use-workspaces";
 import { computeStats, loadProgress } from "@/lib/progress";
-import {
-  MAX_WORKSPACES,
-  WORKSPACE_EMOJIS,
-  progressKeyFor,
-  type Workspace,
-} from "@/lib/workspaces";
+import { MAX_WORKSPACES, WORKSPACE_EMOJIS, progressKeyFor, type Workspace } from "@/lib/workspaces";
 import { cn } from "@/lib/utils";
 import { Modal } from "./modal";
 import { IconCheck, IconClose, IconPencil, IconPlus, IconTrash, IconUsers } from "./icons";
@@ -30,10 +25,10 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
   const spaces = useWorkspaces();
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
-  const [newEmoji, setNewEmoji] = useState(WORKSPACE_EMOJIS[1]);
+  const [newEmoji, setNewEmoji] = useState(WORKSPACE_EMOJIS[1] ?? "🌊");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
-  const [editEmoji, setEditEmoji] = useState(WORKSPACE_EMOJIS[0]);
+  const [editEmoji, setEditEmoji] = useState(WORKSPACE_EMOJIS[0] ?? "🌱");
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const summaries = useMemo(() => {
@@ -102,7 +97,10 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
     <Modal open={open} onClose={onClose} labelledBy="ws-title" className="sm:max-w-[440px]">
       <header className="flex items-start justify-between gap-3 border-b border-line px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4">
         <div>
-          <h2 id="ws-title" className="flex items-center gap-1.5 text-[15px] font-semibold tracking-tight">
+          <h2
+            id="ws-title"
+            className="flex items-center gap-1.5 text-[15px] font-semibold tracking-tight"
+          >
             <IconUsers className="h-4 w-4 text-brand" />
             打卡空间
           </h2>
@@ -128,7 +126,10 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
 
             if (editingId === workspace.id) {
               return (
-                <li key={workspace.id} className="rounded-2xl border border-brand/25 bg-brand-soft/30 p-3">
+                <li
+                  key={workspace.id}
+                  className="rounded-2xl border border-brand/25 bg-brand-soft/30 p-3"
+                >
                   <p className="text-[12px] font-semibold">编辑「{workspace.name}」</p>
                   <EmojiPicker value={editEmoji} onChange={setEditEmoji} />
                   <input

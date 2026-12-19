@@ -13,7 +13,9 @@ import { stat } from "node:fs/promises";
 import { extname, join, normalize, resolve, sep } from "node:path";
 
 const ROOT = resolve(process.cwd(), "out");
-const PORT = Number(process.argv.includes("--port") ? process.argv[process.argv.indexOf("--port") + 1] : 3000);
+const PORT = Number(
+  process.argv.includes("--port") ? process.argv[process.argv.indexOf("--port") + 1] : 3000,
+);
 const HOST = "127.0.0.1";
 
 const MIME = {
@@ -36,7 +38,9 @@ async function resolveFile(urlPath) {
   const clean = normalize(decodeURIComponent(urlPath.split("?")[0]));
   if (clean.includes(`..${sep}`) || clean === "..") return null;
   const base = join(ROOT, clean);
-  const candidates = clean.endsWith("/") ? [join(base, "index.html")] : [base, `${base}.html`, join(base, "index.html")];
+  const candidates = clean.endsWith("/")
+    ? [join(base, "index.html")]
+    : [base, `${base}.html`, join(base, "index.html")];
   for (const candidate of candidates) {
     try {
       const info = await stat(candidate);

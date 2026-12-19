@@ -2,11 +2,7 @@
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { allTasks, type MicroTask } from "@/data";
-import {
-  computeStats,
-  emptyStats,
-  type ProgressState,
-} from "@/lib/progress";
+import { computeStats, emptyStats, type ProgressState } from "@/lib/progress";
 import {
   getProgressServerSnapshot,
   getProgressSnapshot,
@@ -58,7 +54,10 @@ export function useProgress() {
   );
 
   const reset = useCallback(() => resetProgress(), []);
-  const importProgress = useCallback((incoming: ProgressState) => mergeProgressFromFile(incoming), []);
+  const importProgress = useCallback(
+    (incoming: ProgressState) => mergeProgressFromFile(incoming),
+    [],
+  );
 
   const stats = useMemo(
     () => (today ? computeStats(state, taskMeta, today) : emptyStats()),

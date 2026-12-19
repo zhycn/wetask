@@ -22,7 +22,14 @@ type Props = {
   onChange: (next: Filters) => void;
 };
 
-export function FilterBar({ lists, filters, visibleCount, totalCount, doneCount, onChange }: Props) {
+export function FilterBar({
+  lists,
+  filters,
+  visibleCount,
+  totalCount,
+  doneCount,
+  onChange,
+}: Props) {
   const searchRef = useRef<HTMLInputElement>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -148,78 +155,78 @@ export function FilterBar({ lists, filters, visibleCount, totalCount, doneCount,
           </div>
 
           <div className="flex w-full items-center gap-2 lg:contents">
-          <div className="relative flex-1 lg:w-[260px] lg:flex-none">
-            <IconSearch className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-faint" />
-            <input
-              ref={searchRef}
-              type="search"
-              value={filters.query}
-              onChange={(event) => onChange({ ...filters, query: event.target.value })}
-              placeholder="搜一搜想做的事…"
-              aria-label="搜索微任务"
-              className="h-9 w-full rounded-full border border-line bg-raised pr-8 pl-9 text-[13px] text-ink transition placeholder:text-ink-faint focus:border-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/15"
-            />
-            {filters.query && (
-              <button
-                type="button"
-                onClick={() => onChange({ ...filters, query: "" })}
-                aria-label="清空搜索"
-                className="absolute top-1/2 right-2 grid h-5 w-5 -translate-y-1/2 place-items-center rounded-full text-ink-faint hover:bg-sunken hover:text-ink"
-              >
-                <IconClose className="h-3 w-3" />
-              </button>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onChange({ ...filters, hideDone: !filters.hideDone })}
-            aria-pressed={filters.hideDone}
-            aria-label={filters.hideDone ? "显示今天已完成的微任务" : "隐藏今天已完成的微任务"}
-            className={cn(
-              "inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-full border text-[12px] font-medium transition lg:w-auto lg:justify-start lg:px-3",
-              filters.hideDone
-                ? "border-brand/25 bg-brand-soft text-brand"
-                : "border-line bg-raised text-ink-soft hover:border-line-strong",
-            )}
-          >
-            <IconEyeOff className="h-4 w-4 lg:hidden" />
-            <span
-              className={cn(
-                "hidden h-3.5 w-3.5 place-items-center rounded-full border lg:grid",
-                filters.hideDone ? "border-brand bg-brand text-white" : "border-line-strong",
+            <div className="relative flex-1 lg:w-[260px] lg:flex-none">
+              <IconSearch className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-faint" />
+              <input
+                ref={searchRef}
+                type="search"
+                value={filters.query}
+                onChange={(event) => onChange({ ...filters, query: event.target.value })}
+                placeholder="搜一搜想做的事…"
+                aria-label="搜索微任务"
+                className="h-9 w-full rounded-full border border-line bg-raised pr-8 pl-9 text-[13px] text-ink transition placeholder:text-ink-faint focus:border-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/15"
+              />
+              {filters.query && (
+                <button
+                  type="button"
+                  onClick={() => onChange({ ...filters, query: "" })}
+                  aria-label="清空搜索"
+                  className="absolute top-1/2 right-2 grid h-5 w-5 -translate-y-1/2 place-items-center rounded-full text-ink-faint hover:bg-sunken hover:text-ink"
+                >
+                  <IconClose className="h-3 w-3" />
+                </button>
               )}
-            >
-              {filters.hideDone && (
-                <svg viewBox="0 0 12 12" className="h-2 w-2" fill="none">
-                  <path
-                    d="M2 6.2 4.6 8.8 10 3.4"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              )}
-            </span>
-            <span className="hidden lg:inline">隐藏已完成</span>
-            <span className="sr-only lg:hidden">隐藏已完成</span>
-          </button>
+            </div>
 
-          <p className="ml-auto hidden text-[12px] text-ink-faint lg:block">
-            显示 <span className="num font-semibold text-ink-soft">{visibleCount}</span> 项 · 今日已完成{" "}
-            <span className="num font-semibold text-ink-soft">{doneCount}</span> 项
-          </p>
-
-          {dirty && (
             <button
               type="button"
-              onClick={resetAll}
-              className="shrink-0 rounded-full border border-line px-2.5 py-1 text-[12px] text-ink-soft transition hover:border-line-strong hover:text-ink"
+              onClick={() => onChange({ ...filters, hideDone: !filters.hideDone })}
+              aria-pressed={filters.hideDone}
+              aria-label={filters.hideDone ? "显示今天已完成的微任务" : "隐藏今天已完成的微任务"}
+              className={cn(
+                "inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-full border text-[12px] font-medium transition lg:w-auto lg:justify-start lg:px-3",
+                filters.hideDone
+                  ? "border-brand/25 bg-brand-soft text-brand"
+                  : "border-line bg-raised text-ink-soft hover:border-line-strong",
+              )}
             >
-              重置
+              <IconEyeOff className="h-4 w-4 lg:hidden" />
+              <span
+                className={cn(
+                  "hidden h-3.5 w-3.5 place-items-center rounded-full border lg:grid",
+                  filters.hideDone ? "border-brand bg-brand text-white" : "border-line-strong",
+                )}
+              >
+                {filters.hideDone && (
+                  <svg viewBox="0 0 12 12" className="h-2 w-2" fill="none">
+                    <path
+                      d="M2 6.2 4.6 8.8 10 3.4"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                )}
+              </span>
+              <span className="hidden lg:inline">隐藏已完成</span>
+              <span className="sr-only lg:hidden">隐藏已完成</span>
             </button>
-          )}
+
+            <p className="ml-auto hidden text-[12px] text-ink-faint lg:block">
+              显示 <span className="num font-semibold text-ink-soft">{visibleCount}</span> 项 ·
+              今日已完成 <span className="num font-semibold text-ink-soft">{doneCount}</span> 项
+            </p>
+
+            {dirty && (
+              <button
+                type="button"
+                onClick={resetAll}
+                className="shrink-0 rounded-full border border-line px-2.5 py-1 text-[12px] text-ink-soft transition hover:border-line-strong hover:text-ink"
+              >
+                重置
+              </button>
+            )}
           </div>
         </div>
       </div>

@@ -18,7 +18,9 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== VERSION).map((key) => caches.delete(key))))
+      .then((keys) =>
+        Promise.all(keys.filter((key) => key !== VERSION).map((key) => caches.delete(key))),
+      )
       .then(() => self.clients.claim()),
   );
 });
@@ -43,7 +45,10 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => put(request, response))
-        .catch(async () => (await caches.match(request)) || (await caches.match(SCOPE)) || Response.error()),
+        .catch(
+          async () =>
+            (await caches.match(request)) || (await caches.match(SCOPE)) || Response.error(),
+        ),
     );
     return;
   }
@@ -51,7 +56,9 @@ self.addEventListener("fetch", (event) => {
   const cacheable = ["script", "style", "image", "font", "manifest"];
   if (cacheable.includes(request.destination)) {
     event.respondWith(
-      caches.match(request).then((cached) => cached || fetch(request).then((response) => put(request, response))),
+      caches
+        .match(request)
+        .then((cached) => cached || fetch(request).then((response) => put(request, response))),
     );
   }
 });

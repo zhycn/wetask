@@ -95,10 +95,7 @@ export function WeTaskApp() {
       .filter((entry) => entry.total > 0 && entry.tasks.length > 0);
   }, [filters, doneToday, hidden.set]);
 
-  const totalPool = useMemo(
-    () => taskLists.reduce((sum, list) => sum + list.tasks.length, 0),
-    [],
-  );
+  const totalPool = useMemo(() => taskLists.reduce((sum, list) => sum + list.tasks.length, 0), []);
 
   const availableTotal = useMemo(
     () =>
@@ -150,6 +147,7 @@ export function WeTaskApp() {
         return;
       }
       const choice = candidates[Math.floor(Math.random() * candidates.length)];
+      if (!choice) return;
       setPick(choice);
     },
     [buildPool, doneToday],
@@ -408,10 +406,14 @@ export function WeTaskApp() {
         onToast={notify}
       />
 
-      <HelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} onStart={() => {
-        setHelpOpen(false);
-        openPicker();
-      }} />
+      <HelpDialog
+        open={helpOpen}
+        onClose={() => setHelpOpen(false)}
+        onStart={() => {
+          setHelpOpen(false);
+          openPicker();
+        }}
+      />
 
       <AchievementSheet
         open={achievementsOpen}

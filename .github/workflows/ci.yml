@@ -33,6 +33,30 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # lint + tsc + 静态导出，三件事都在这一条里，PR 与 Pages 门禁跑的是同一套。
+      # ESLint + markdownlint + Prettier + tsc + 单元测试 + 静态导出，PR 与 Pages 门禁跑的是同一套。
+      - name: Check
+        run: npm run check:all
+
+  # 验证 package.json engines 声明的 Node 下限（Node 22.13 是 ESLint 10 的最低要求）。
+  # 独立 job 而不是给 check 加矩阵，避免改变分支保护里必需检查的名字。
+  check-min-node:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.13.0"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
       - name: Check
         run: npm run check:all

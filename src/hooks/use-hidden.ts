@@ -12,11 +12,7 @@ import {
 
 /** 当前空间里被「不感兴趣」屏蔽的微任务。 */
 export function useHidden() {
-  const state = useSyncExternalStore(
-    subscribeHidden,
-    getHiddenSnapshot,
-    getHiddenServerSnapshot,
-  );
+  const state = useSyncExternalStore(subscribeHidden, getHiddenSnapshot, getHiddenServerSnapshot);
 
   const set = useMemo(() => new Set(state.ids), [state.ids]);
 

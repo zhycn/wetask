@@ -54,8 +54,9 @@
   --color-brand-soft: var(--brand-soft);
   --color-brand-ink: var(--brand-ink);
 
-  --font-sans: var(--font-geist-sans), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
-    "Noto Sans SC", system-ui, sans-serif;
+  --font-sans:
+    var(--font-geist-sans), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC",
+    system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), "SFMono-Regular", ui-monospace, monospace;
 
   --shadow-soft: var(--shadow-soft);

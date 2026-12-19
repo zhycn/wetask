@@ -2,13 +2,26 @@
   "name": "wetask",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
+  "homepage": "https://zhycn.github.io/wetask/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhycn/wetask.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zhycn/wetask/issues"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "node scripts/serve.mjs",
-    "lint": "eslint",
+    "lint": "eslint --max-warnings=0",
+    "lint:md": "markdownlint-cli2",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --import tsx --test \"tests/*.test.ts\"",
     "typecheck": "next typegen && tsc --noEmit",
-    "check:all": "npm run lint && npm run typecheck && npm run build"
+    "check:all": "npm run lint && npm run lint:md && npm run format:check && npm run typecheck && npm run test && npm run build"
   },
   "dependencies": {
     "next": "16.5.3",
@@ -17,17 +30,24 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.5",
-    "@types/node": "^26.6.12",
+    "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "eslint-config-prettier": "10.2.0",
+    "markdownlint-cli2": "0.25.0",
+    "prettier": "3.10.3",
     "tailwindcss": "4.3.5",
+    "tsx": "4.23.16",
     "typescript": "6.0.3"
   },
   "engines": {
-    "node": ">=22",
+    "node": ">=22.13",
     "npm": ">=10"
   },
-  "packageManager": "npm@11.20.0"
+  "packageManager": "npm@11.20.0",
+  "overrides": {
+    "katex": "0.18.2"
+  }
 }
