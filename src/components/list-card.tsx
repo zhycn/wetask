@@ -44,7 +44,10 @@ export function ListCard({
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-2">
-            <h3 id={`list-${list.id}`} className="truncate text-[15.5px] font-semibold tracking-tight">
+            <h3
+              id={`list-${list.id}`}
+              className="truncate text-[15.5px] font-semibold tracking-tight"
+            >
               {list.name}
             </h3>
             <span className="num text-[11px] font-medium text-ink-faint">
@@ -101,10 +104,10 @@ export function ListCard({
                     )}
                     style={
                       done
-                        ? {
+                        ? ({
                             backgroundColor: list.color,
                             "--flash-color": withAlpha(list.color, 0.45),
-                          } as React.CSSProperties
+                          } as React.CSSProperties)
                         : undefined
                     }
                   >

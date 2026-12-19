@@ -17,7 +17,9 @@ export function parseHidden(raw: unknown): HiddenState | null {
   if (!raw || typeof raw !== "object") return null;
   const value = raw as Partial<HiddenState>;
   if (!Array.isArray(value.ids)) return null;
-  const ids = Array.from(new Set(value.ids.filter((id) => typeof id === "string" && id.length > 0)));
+  const ids = Array.from(
+    new Set(value.ids.filter((id) => typeof id === "string" && id.length > 0)),
+  );
   return { version: 1, ids };
 }
 

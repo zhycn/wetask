@@ -10,7 +10,7 @@ export function toDateKey(date: Date = new Date()): string {
 /** 解析 YYYY-MM-DD 为本地零点的 Date（不要用 new Date(string)，那会按 UTC 解析） */
 export function fromDateKey(key: string): Date {
   const [y, m, d] = key.split("-").map(Number);
-  return new Date(y, (m ?? 1) - 1, d ?? 1);
+  return new Date(y ?? Number.NaN, (m ?? 1) - 1, d ?? 1);
 }
 
 /** 在日期键上加减天数 */
@@ -27,7 +27,7 @@ export function todayKey(): string {
 const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
 
 export function weekdayName(key: string): string {
-  return WEEKDAYS[fromDateKey(key).getDay()];
+  return WEEKDAYS[fromDateKey(key).getDay()] ?? "日";
 }
 
 /** 11月20日 周四 */

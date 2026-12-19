@@ -165,7 +165,7 @@ export function emptyStats(today = ""): Stats {
 /** 自然周（周一为一周开始）的标识。 */
 function weekKey(key: string): string {
   const [y, m, d] = key.split("-").map(Number);
-  const date = new Date(y, (m ?? 1) - 1, d ?? 1);
+  const date = new Date(y ?? Number.NaN, (m ?? 1) - 1, d ?? 1);
   const offset = (date.getDay() + 6) % 7;
   date.setDate(date.getDate() - offset);
   return toDateKey(date);
@@ -175,11 +175,13 @@ function weekKey(key: string): string {
 function findRestDays(activeKeys: string[]): Set<string> {
   const usedWeeks = new Set<string>();
   const rest = new Set<string>();
-  for (let index = 0; index < activeKeys.length - 1; index += 1) {
-    const gap = shiftKey(activeKeys[index], 1);
-    if (gap === activeKeys[index + 1]) continue;
+  for (const [index, current] of activeKeys.entries()) {
+    const next = activeKeys[index + 1];
+    if (next === undefined) continue;
+    const gap = shiftKey(current, 1);
+    if (gap === next) continue;
     // 只补前后都打了卡的单个空缺；断两天以上就是真的中断
-    if (shiftKey(gap, 1) !== activeKeys[index + 1]) continue;
+    if (shiftKey(gap, 1) !== next) continue;
     const week = weekKey(gap);
     if (usedWeeks.has(week)) continue;
     usedWeeks.add(week);
@@ -199,7 +201,7 @@ export function computeStats(state: ProgressState, tasks: TaskMeta[], today: str
   let minutes = 0;
 
   for (const key of dayKeys) {
-    for (const taskId of state.days[key]) {
+    for (const taskId of state.days[key] ?? []) {
       const meta = metaById.get(taskId);
       if (!meta) continue; // 任务池里已删除的旧任务，忽略但不清除记录
       byTask[taskId] = (byTask[taskId] ?? 0) + 1;
@@ -214,9 +216,12 @@ export function computeStats(state: ProgressState, tasks: TaskMeta[], today: str
    * 依据 2026 年 Berkeley 的 RCT：允许每周 1–2 天跳过日的组，习惯自动化程度显著更高。
    * 规则很克制：只补「前后两天都打了卡」的单个空缺，每周最多补 1 天，绝不掩盖真正的放弃。
    */
-  const activeSet = new Set(dayKeys);
-  const restSet = findRestDays(dayKeys);
-  const covered = Array.from(new Set([...dayKeys, ...restSet])).sort();
+  const activeKeys = dayKeys.filter((key) =>
+    (state.days[key] ?? []).some((taskId) => metaById.has(taskId)),
+  );
+  const activeSet = new Set(activeKeys);
+  const restSet = findRestDays(activeKeys);
+  const covered = Array.from(new Set([...activeKeys, ...restSet])).sort();
 
   const streakPendingToday = !activeSet.has(today);
   const coveredSet = new Set(covered);
@@ -249,7 +254,7 @@ export function computeStats(state: ProgressState, tasks: TaskMeta[], today: str
       key,
       count: (state.days[key] ?? []).filter((id) => metaById.has(id)).length,
       isToday: key === today,
-      label: DAY_LABEL[date.getDay()],
+      label: DAY_LABEL[date.getDay()] ?? "日",
       isRest: restSet.has(key),
     };
   };
@@ -265,8 +270,7 @@ export function computeStats(state: ProgressState, tasks: TaskMeta[], today: str
     today,
     todayDone: (state.days[today] ?? []).filter((id) => metaById.has(id)).length,
     totalCheckins,
-    activeDays: dayKeys.filter((key) => (state.days[key] ?? []).some((id) => metaById.has(id)))
-      .length,
+    activeDays: activeKeys.length,
     currentStreak,
     longestStreak,
     streakPendingToday,

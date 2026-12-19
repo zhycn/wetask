@@ -52,8 +52,7 @@ export function Hero({
             className="mt-5 text-[38px] leading-[1.08] font-bold tracking-tight text-balance sm:text-[52px] lg:text-[60px]"
           >
             不知道做什么时，
-            <br />
-            上{" "}
+            <br />上{" "}
             <span className="relative inline-block text-brand">
               WeTask
               <svg
@@ -74,7 +73,7 @@ export function Hero({
           </h1>
 
           <p className="mt-5 max-w-xl text-[15px] leading-[1.75] text-ink-soft sm:text-base">
-            {totalTasks} 个 5–25 分钟就能做完的小事，已经按领域替你挑好。
+            {totalTasks} 个 3–25 分钟就能做完的小事，已经按领域替你挑好。
             不用想「该做什么」，抽一个、做完、勾掉——今天的自己就算赢了一点。
           </p>
 

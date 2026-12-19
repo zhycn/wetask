@@ -31,7 +31,7 @@ updates:
       include: "scope"
     open-pull-requests-limit: 5
     # 工具链大版本一律人工评估后再放开：
-    # - @types/node 跟着本地 Node（26.x）走，但大版本仍需与 engines 下限一起判断
+    # - @types/node 对齐 engines 的 Node 下限（22.13），CI 的 check-min-node 会验证这个下限
     # - TypeScript 卡在 6.x：typescript-eslint（随 eslint-config-next 分发）
     #   明确拒绝 TS 7，见 https://github.com/typescript-eslint/typescript-eslint/issues/10940
     # - Next / Tailwind 的大版本与当前构建链兼容性未验证

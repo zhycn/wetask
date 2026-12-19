@@ -7,7 +7,7 @@
  *
  * 子路径由这个地址推导，因此换域名、换仓库都不需要改代码。
  */
-const RAW_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://wetask.cc";
+const RAW_SITE_URL = process.env["NEXT_PUBLIC_SITE_URL"] || "https://wetask.cc";
 
 const parsed = new URL(RAW_SITE_URL);
 /** 子路径，不带结尾斜杠：`""` 或 `"/wetask"`。 */
