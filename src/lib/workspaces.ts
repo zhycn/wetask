@@ -8,6 +8,8 @@
  * - 打卡记录：wetask.progress.v1:<空间ID>
  */
 
+import { hiddenKeyFor } from "./hidden";
+
 export type Workspace = {
   id: string;
   name: string;
@@ -154,6 +156,7 @@ export function removeWorkspace(id: string): void {
   saveWorkspaces(list);
   try {
     window.localStorage.removeItem(progressKeyFor(id));
+    window.localStorage.removeItem(hiddenKeyFor(id));
   } catch {
     /* ignore */
   }

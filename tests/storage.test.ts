@@ -13,6 +13,7 @@ import {
   makeWorkspace,
   progressKeyFor,
   readActiveId,
+  removeWorkspace,
   saveWorkspaces,
   writeActiveId,
 } from "@/lib/workspaces";
@@ -162,4 +163,18 @@ test("addWorkspace 受 MAX_WORKSPACES 限制", () => {
   }
   assert.equal(addWorkspace("超出上限"), null);
   assert.equal(loadWorkspaces().length, MAX_WORKSPACES);
+});
+
+test("removeWorkspace 同时清理该空间的进度与隐藏记录", () => {
+  const first = makeWorkspace("甲");
+  const second = makeWorkspace("乙");
+  saveWorkspaces([first, second]);
+  local.setItem(progressKeyFor(first.id), JSON.stringify({ version: 1, days: {} }));
+  saveHidden(first.id, { version: 1, ids: ["study-01"] });
+
+  removeWorkspace(first.id);
+
+  assert.equal(local.getItem(progressKeyFor(first.id)), null);
+  assert.equal(local.getItem(hiddenKeyFor(first.id)), null);
+  assert.deepEqual(loadWorkspaces(), [second]);
 });

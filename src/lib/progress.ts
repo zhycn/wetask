@@ -1,4 +1,4 @@
-import { shiftKey, toDateKey, todayKey } from "./date";
+import { fromDateKey, shiftKey, toDateKey, todayKey, weekdayName } from "./date";
 
 /**
  * 打卡记录只保存「每个日期完成了哪些微任务」。
@@ -134,8 +134,6 @@ export type Stats = {
 
 type TaskMeta = { id: string; estMin: number; listId: string };
 
-const DAY_LABEL = ["日", "一", "二", "三", "四", "五", "六"];
-
 /** 尚未拿到本地日期时的空统计（服务端渲染与首帧使用）。 */
 export function emptyStats(today = ""): Stats {
   return {
@@ -164,8 +162,7 @@ export function emptyStats(today = ""): Stats {
 
 /** 自然周（周一为一周开始）的标识。 */
 function weekKey(key: string): string {
-  const [y, m, d] = key.split("-").map(Number);
-  const date = new Date(y ?? Number.NaN, (m ?? 1) - 1, d ?? 1);
+  const date = fromDateKey(key);
   const offset = (date.getDay() + 6) % 7;
   date.setDate(date.getDate() - offset);
   return toDateKey(date);
@@ -249,12 +246,11 @@ export function computeStats(state: ProgressState, tasks: TaskMeta[], today: str
 
   const dayStat = (offset: number): DayStat => {
     const key = shiftKey(today, offset);
-    const date = new Date(`${key}T00:00:00`);
     return {
       key,
       count: (state.days[key] ?? []).filter((id) => metaById.has(id)).length,
       isToday: key === today,
-      label: DAY_LABEL[date.getDay()] ?? "日",
+      label: weekdayName(key),
       isRest: restSet.has(key),
     };
   };
