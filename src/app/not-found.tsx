@@ -8,7 +8,7 @@ export default function NotFound() {
       </p>
       <h1 className="mt-4 text-[20px] font-bold tracking-tight">这里没有微任务</h1>
       <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">
-        你要找的页面不存在。回到首页，随便抽一个 5 分钟能做完的小事吧。
+        你要找的页面不存在。回到首页，随便抽一个微任务吧。
       </p>
       <Link
         href="/"

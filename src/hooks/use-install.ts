@@ -44,12 +44,17 @@ export function useInstall() {
   );
 
   const install = useCallback(async () => {
-    if (!deferred) return false;
-    await deferred.prompt();
-    const choice = await deferred.userChoice;
+    const prompt = deferred;
+    if (!prompt) return false;
     deferred = null;
     emit();
-    return choice.outcome === "accepted";
+    try {
+      await prompt.prompt();
+      const choice = await prompt.userChoice;
+      return choice.outcome === "accepted";
+    } catch {
+      return false;
+    }
   }, []);
 
   return { canInstall, install };

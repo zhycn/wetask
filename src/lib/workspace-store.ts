@@ -9,6 +9,7 @@ import {
   saveWorkspaces,
   updateWorkspaceMeta,
   writeActiveId,
+  WORKSPACES_KEY,
   type Workspace,
 } from "./workspaces";
 
@@ -43,7 +44,7 @@ export function getWorkspaceServerSnapshot(): WorkspaceState {
 export function subscribeWorkspaces(listener: () => void): () => void {
   listeners.add(listener);
   const onStorage = (event: StorageEvent) => {
-    if (event.key !== "wetask.workspaces.v1") return;
+    if (event.key !== WORKSPACES_KEY) return;
     const list = loadWorkspaces();
     const activeId = list.some((item) => item.id === read().activeId)
       ? read().activeId

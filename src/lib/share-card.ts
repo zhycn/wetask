@@ -1,5 +1,6 @@
 import { formatDateLabel } from "./date";
 import { SITE_LABEL } from "./site";
+import { withAlpha } from "./utils";
 import type { Stats } from "./progress";
 import type { TaskList } from "@/data/types";
 
@@ -28,21 +29,6 @@ function roundRect(
 ) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
-}
-
-function hexToRgba(hex: string, alpha: number) {
-  const n = hex.replace("#", "");
-  const full =
-    n.length === 3
-      ? n
-          .split("")
-          .map((c) => c + c)
-          .join("")
-      : n;
-  const r = parseInt(full.slice(0, 2), 16);
-  const g = parseInt(full.slice(2, 4), 16);
-  const b = parseInt(full.slice(4, 6), 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
 function pad2(n: number) {
@@ -205,7 +191,7 @@ export async function renderShareCard(
     }
 
     const intensity = day.count === 0 ? 0 : 0.18 + (day.count / maxCount) * 0.62;
-    ctx.fillStyle = day.count === 0 ? "rgba(28, 26, 22, 0.04)" : hexToRgba("#E2552B", intensity);
+    ctx.fillStyle = day.count === 0 ? "rgba(28, 26, 22, 0.04)" : withAlpha("#E2552B", intensity);
     roundRect(ctx, x, y, cell, cell, 26);
     ctx.fill();
 

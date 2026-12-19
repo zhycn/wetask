@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useSyncExternalStore } from "react";
-import { allTasks, type MicroTask } from "@/data";
+import { allTasks } from "@/data";
 import { computeStats, emptyStats, type ProgressState } from "@/lib/progress";
 import {
   getProgressServerSnapshot,
@@ -12,10 +12,6 @@ import {
   toggleProgressTask,
 } from "@/lib/progress-store";
 import { todayKey } from "@/lib/date";
-
-type TaskMeta = MicroTask & { listId: string; color: string };
-
-const taskMeta = allTasks as TaskMeta[];
 
 function subscribeToday(onChange: () => void): () => void {
   const timer = window.setInterval(onChange, 30_000);
@@ -46,12 +42,9 @@ export function useProgress() {
     getProgressServerSnapshot,
   );
 
-  const toggle = useCallback(
-    (taskId: string) => {
-      toggleProgressTask(taskId, today || todayKey());
-    },
-    [today],
-  );
+  const toggle = useCallback((taskId: string) => {
+    toggleProgressTask(taskId, todayKey());
+  }, []);
 
   const reset = useCallback(() => resetProgress(), []);
   const importProgress = useCallback(
@@ -60,7 +53,7 @@ export function useProgress() {
   );
 
   const stats = useMemo(
-    () => (today ? computeStats(state, taskMeta, today) : emptyStats()),
+    () => (today ? computeStats(state, allTasks, today) : emptyStats()),
     [state, today],
   );
 
