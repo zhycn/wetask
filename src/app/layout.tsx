@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { totalTaskCount } from "@/data";
 import { PwaRegister } from "@/components/pwa-register";
 import { BASE_PATH, SITE_URL } from "@/lib/site";
 
@@ -16,14 +17,18 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+const SITE_TITLE = "WeTask · 不知道做什么时，上 WeTask";
+const SITE_DESCRIPTION = `WeTask 是一个开箱即用的微任务打卡站：${totalTaskCount} 个 3–25 分钟就能做完的小事，抽一个、做完、勾一下，记录连续打卡与成就面板。无需注册，数据只保存在你的浏览器。`;
+const OG_DESCRIPTION = `${totalTaskCount} 个 3–25 分钟就能做完的微任务，抽一个、做完、勾一下。开箱即用的打卡任务池，无需注册。`;
+const TWITTER_DESCRIPTION = `${totalTaskCount} 个 3–25 分钟就能做完的微任务，抽一个、做完、勾一下。`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "WeTask · 不知道做什么时，上 WeTask",
+    default: SITE_TITLE,
     template: "%s · WeTask",
   },
-  description:
-    "WeTask 是一个开箱即用的微任务打卡站：67 个 3–25 分钟就能做完的小事，抽一个、做完、勾一下，记录连续打卡与成就面板。无需注册，数据只保存在你的浏览器。",
+  description: SITE_DESCRIPTION,
   keywords: ["微任务", "打卡", "习惯养成", "待办清单", "WeTask", "任务池"],
   authors: [{ name: "WeTask" }],
   creator: "WeTask",
@@ -39,22 +44,21 @@ export const metadata: Metadata = {
     locale: "zh_CN",
     url: SITE_URL,
     siteName: "WeTask",
-    title: "WeTask · 不知道做什么时，上 WeTask",
-    description:
-      "67 个 3–25 分钟就能做完的微任务，抽一个、做完、勾一下。开箱即用的打卡任务池，无需注册。",
+    title: SITE_TITLE,
+    description: OG_DESCRIPTION,
     images: [
       {
         url: "/opengraph-image.png",
         width: 1200,
         height: 630,
-        alt: "WeTask · 不知道做什么时，上 WeTask",
+        alt: SITE_TITLE,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "WeTask · 不知道做什么时，上 WeTask",
-    description: "67 个 3–25 分钟就能做完的微任务，抽一个、做完、勾一下。",
+    title: SITE_TITLE,
+    description: TWITTER_DESCRIPTION,
     images: ["/opengraph-image.png"],
   },
   robots: { index: true, follow: true },

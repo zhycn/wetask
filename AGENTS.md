@@ -47,7 +47,7 @@ npm run test         # node:test + tsx 单元测试（tests/）
 ```
 
 格式化与样式分别由 Prettier、markdownlint-cli2 负责，不要手工对齐或为了绕开检查改配置。
-新增或调整任务 / 领域时，同步更新 `tests/data.test.ts` 里的 `ID_PREFIXES`、6 / 67 断言与连续 id 约定，以及 README、`src/app/` 和帮助弹层中的数量文案；单元测试覆盖 `src/lib/` 的纯函数与 `src/data/` 的数据约束。
+新增或调整任务 / 领域时，同步更新 `tests/data.test.ts` 里的 `ID_PREFIXES`、6 / 67 断言与连续 id 约定，以及 README 里的数量；页面与元数据文案中的数量由 `totalTaskCount` / `taskLists.length` 自动生成。单元测试覆盖 `src/lib/` 的纯函数与 `src/data/` 的数据约束。
 
 ## 分支与发布
 

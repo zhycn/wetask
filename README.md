@@ -138,8 +138,8 @@ export const study: TaskList = {
 1. 在 `src/data/` 下新建 `reading.ts`，导出一个 `TaskList`；
 2. 在 `src/data/index.ts` 里 import 并加入 `taskLists` 数组；
 3. 新任务的 `id` 用领域前缀并从 `01` 起连续编号（如 `read-01`、`read-02`），保证全局唯一；
-4. 在 `tests/data.test.ts` 的 `ID_PREFIXES` 里补上前缀映射，并更新领域数断言；
-5. 同步更新 README、`src/app/` 的页面与元数据文案以及帮助弹层中的领域数和任务数；
+4. 在 `tests/data.test.ts` 的 `ID_PREFIXES` 里补上前缀映射，并更新领域数、任务数断言；
+5. 同步更新 README 里的领域数、任务数；页面与元数据文案中的数量由数据自动生成；
 6. `color` 决定该清单的主题色，`blurb` 是卡片副标题。
 
 ### 新增一个微任务
@@ -150,7 +150,7 @@ export const study: TaskList = {
 { id: "study-13", title: "读完一篇短文并写 3 句摘要", estMin: 15 }
 ```
 
-追加后要同步更新 README、`tests/data.test.ts` 以及页面 / 元数据文案中的任务总数；`npm test` 会校验数量、id 前缀和连续编号。
+追加后要同步更新 README 和 `tests/data.test.ts` 里的任务总数；`npm test` 会校验数量、id 前缀和连续编号。
 
 > 建议：动词开头、一次能做完、预计耗时控制在 3–25 分钟。任务是产品的核心资产，宁可少而准。
 

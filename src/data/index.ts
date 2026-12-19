@@ -7,24 +7,28 @@ import { study } from "./study";
 import type { MicroTask, TaskList } from "./types";
 
 /**
- * 任务池汇总。新增一个领域只需要两步：
- * 1. 在 src/data/ 下新建一个清单文件；
- * 2. 在下面的数组里 import 并注册。
+ * 任务池汇总。新增或调整内容时，同步更新 tests/data.test.ts 和 README 中的领域、任务数量与 id 约定。
  */
 export const taskLists: TaskList[] = [study, fitness, life, focus, create, family];
 
-export const allTasks: (MicroTask & { listId: string; listName: string; color: string })[] =
-  taskLists.flatMap((list) =>
-    list.tasks.map((task) => ({
-      ...task,
-      listId: list.id,
-      listName: list.name,
-      color: list.color,
-    })),
-  );
+export type IndexedTask = MicroTask & {
+  listId: string;
+  listName: string;
+  color: string;
+};
 
-export const taskIndex: Record<string, MicroTask & { listId: string; color: string }> =
-  Object.fromEntries(allTasks.map((task) => [task.id, task]));
+export const allTasks: IndexedTask[] = taskLists.flatMap((list) =>
+  list.tasks.map((task) => ({
+    ...task,
+    listId: list.id,
+    listName: list.name,
+    color: list.color,
+  })),
+);
+
+export const taskIndex: Record<string, IndexedTask> = Object.fromEntries(
+  allTasks.map((task) => [task.id, task]),
+);
 
 export const listIndex: Record<string, TaskList> = Object.fromEntries(
   taskLists.map((list) => [list.id, list]),

@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { taskLists, totalTaskCount } from "@/data";
 import { SITE_LABEL } from "@/lib/site";
 
 // 静态导出（GitHub Pages）下，图片路由必须在构建期产出。
@@ -93,22 +94,24 @@ export async function GET() {
       </div>
 
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-        {["67 micro-tasks", "6 areas", "3–25 min each"].map((label) => (
-          <div
-            key={label}
-            style={{
-              display: "flex",
-              padding: "12px 22px",
-              borderRadius: 999,
-              background: "#ffffff",
-              border: "1px solid #e8e1d5",
-              fontSize: 22,
-              color: "#5f584d",
-            }}
-          >
-            {label}
-          </div>
-        ))}
+        {[`${totalTaskCount} micro-tasks`, `${taskLists.length} areas`, "3–25 min each"].map(
+          (label) => (
+            <div
+              key={label}
+              style={{
+                display: "flex",
+                padding: "12px 22px",
+                borderRadius: 999,
+                background: "#ffffff",
+                border: "1px solid #e8e1d5",
+                fontSize: 22,
+                color: "#5f584d",
+              }}
+            >
+              {label}
+            </div>
+          ),
+        )}
         <div style={{ marginLeft: "auto", fontSize: 24, color: "#8b8377" }}>{SITE_LABEL}</div>
       </div>
     </div>,

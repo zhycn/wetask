@@ -1,6 +1,7 @@
 "use client";
 
 import { useInstall } from "@/hooks/use-install";
+import { taskLists } from "@/data";
 import { Modal } from "./modal";
 import { IconArrowRight, IconClose, IconDice } from "./icons";
 
@@ -14,7 +15,7 @@ const STEPS = [
   {
     icon: "🎲",
     title: "抽一个",
-    body: "点「随机来一个」，从 6 个领域的任务池里抽一条，不用自己想做什么。",
+    body: `点「随机来一个」，从 ${taskLists.length} 个领域的任务池里抽一条，不用自己想做什么。`,
   },
   {
     icon: "⏳",
