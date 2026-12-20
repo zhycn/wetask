@@ -17,14 +17,14 @@ export function TodayStrip({ tasks, onUndo, onOpenAchievements }: Props) {
 
   return (
     <section
-      aria-label="今天已完成"
+      aria-label="今日已完成"
       className="animate-fade-up mt-6 flex items-center gap-3 rounded-2xl border border-line bg-raised/70 px-3.5 py-2.5"
     >
       <div className="flex shrink-0 items-center gap-2 text-[12px] font-medium text-ink-soft">
         <span className="grid h-5 w-5 place-items-center rounded-full bg-brand-solid text-brand-ink">
           <IconCheck className="h-3 w-3" />
         </span>
-        今天完成
+        今日完成
         <span className="num text-[13px] font-bold text-ink">{tasks.length}</span>
       </div>
 
@@ -35,7 +35,7 @@ export function TodayStrip({ tasks, onUndo, onOpenAchievements }: Props) {
               <button
                 type="button"
                 onClick={() => onUndo(task.id)}
-                aria-label={`撤销今天完成的「${task.title}」`}
+                aria-label={`撤销今日完成的「${task.title}」`}
                 title="点击撤销这一项"
                 className="group inline-flex max-w-55 items-center gap-1.5 rounded-full border border-line bg-paper px-2.5 py-1 text-[11.5px] text-ink-soft transition hover:border-line-strong hover:text-ink"
               >

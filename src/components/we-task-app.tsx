@@ -251,8 +251,19 @@ export function WeTaskApp() {
 
   const handleReset = useCallback(() => {
     reset();
-    notify("打卡记录已清空");
+    notify("当前空间的打卡记录已清空");
   }, [notify, reset]);
+
+  const handleBrowseTasks = useCallback(() => {
+    setPickerOpen(false);
+    window.requestAnimationFrame(() => {
+      const pool = document.getElementById("pool");
+      pool?.scrollIntoView({ behavior: "smooth", block: "center" });
+      pool
+        ?.querySelector<HTMLElement>('button[aria-pressed="true"]')
+        ?.focus({ preventScroll: true });
+    });
+  }, []);
 
   const scopeLabel = pickerCategory
     ? (taskLists.find((list) => list.id === pickerCategory)?.name ?? "全部领域")
@@ -369,6 +380,7 @@ export function WeTaskApp() {
           setPickerOpen(false);
           setAchievementsOpen(true);
         }}
+        onBrowse={handleBrowseTasks}
         progress={
           pick
             ? {

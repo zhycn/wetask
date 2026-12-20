@@ -83,7 +83,7 @@ export function SiteFooter({ onOpenHelp }: Props) {
           </div>
           <div className="text-[11.5px] leading-relaxed text-white/55 sm:text-right">
             <p>免费 · 无广告 · 无追踪 · 无需注册</p>
-            <p>数据只保存在本机浏览器，不上传任何内容</p>
+            <p>数据只保存在当前浏览器，不上传任何内容</p>
             <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 sm:justify-end">
               <button
                 type="button"

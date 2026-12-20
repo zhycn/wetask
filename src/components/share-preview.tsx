@@ -40,7 +40,7 @@ export function SharePreview({ dataUrl, filename, onClose, onToast }: Props) {
       await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
       onToast("图片已复制，可以直接粘贴发送");
     } catch {
-      onToast("当前浏览器不支持复制图片，请用「保存图片」");
+      onToast("图片复制失败，请改用「保存图片」");
     } finally {
       setCopying(false);
     }
@@ -81,7 +81,7 @@ export function SharePreview({ dataUrl, filename, onClose, onToast }: Props) {
         )}
         <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[11px] text-ink-faint">
           <IconShare className="h-3.5 w-3.5" />
-          图里只有统计数字，不包含任何个人信息
+          图中不含姓名或账号，只有打卡统计与生成时间
         </p>
       </div>
 

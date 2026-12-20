@@ -158,7 +158,7 @@ export async function renderShareCard(
 
   ctx.textAlign = "right";
   font(ctx, 24, 500);
-  ctx.fillText(`本周完成 ${stats.weekCheckins} 项`, W - PAD, 636);
+  ctx.fillText(`近 7 天完成 ${stats.weekCheckins} 项`, W - PAD, 636);
   ctx.textAlign = "left";
 
   const cell = 122;
@@ -257,7 +257,7 @@ export async function renderShareCard(
   ctx.fillStyle = INK_SOFT;
   font(ctx, 25, 500);
   ctx.fillText(
-    `本周完成 ${stats.weekCheckins} 项 · 点亮 ${litDomains}/${lists.length} 个领域`,
+    `近 7 天完成 ${stats.weekCheckins} 项 · 点亮 ${litDomains}/${lists.length} 个领域`,
     PAD,
     1300,
   );

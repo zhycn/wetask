@@ -130,7 +130,7 @@ export function ListCard({
                     )}
                   </span>
                   <span className="num shrink-0 rounded-full bg-sunken px-2 py-0.5 text-[11px] font-medium text-ink-soft transition group-hover:bg-paper sm:px-1.5 sm:text-[10.5px]">
-                    {task.estMin} 分
+                    {task.estMin} 分钟
                   </span>
                 </button>
               </li>

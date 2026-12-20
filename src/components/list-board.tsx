@@ -51,7 +51,7 @@ export function ListBoard({
             </button>
           )}
           <span>
-            当前 <span className="num font-semibold text-ink-soft">{totalVisible}</span> 项可做
+            当前显示 <span className="num font-semibold text-ink-soft">{totalVisible}</span> 项
           </span>
         </div>
       </div>
@@ -73,7 +73,7 @@ export function ListBoard({
               onClick={onResetFilters}
               className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-raised px-4 text-[12.5px] font-medium text-ink transition hover:border-line-strong"
             >
-              清除全部筛选
+              重置筛选
             </button>
             {hiddenCount > 0 && (
               <button

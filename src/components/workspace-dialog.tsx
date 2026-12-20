@@ -83,7 +83,7 @@ export function WorkspaceDialog({ open, onClose, onToast }: Props) {
     const target = spaces.list.find((item) => item.id === editingId);
     const ok = spaces.deleteWorkspace(editingId);
     resetForms();
-    if (ok) onToast(`已删除「${target?.name ?? "空间"}」的打卡记录`);
+    if (ok) onToast(`已删除空间「${target?.name ?? "当前空间"}」`);
   };
 
   return (
@@ -98,7 +98,7 @@ export function WorkspaceDialog({ open, onClose, onToast }: Props) {
             打卡空间
           </h2>
           <p className="mt-1 text-[11.5px] leading-relaxed text-ink-faint">
-            同一台设备上，每个人的打卡记录彼此独立。切换空间不会互相影响。
+            在同一个浏览器里，每个人的打卡记录彼此独立。切换空间不会互相影响。
           </p>
         </div>
         <button
@@ -170,7 +170,7 @@ export function WorkspaceDialog({ open, onClose, onToast }: Props) {
                   {confirmDelete && (
                     <div className="mt-2 rounded-xl border border-red-500/25 bg-red-500/5 p-2.5">
                       <p className="text-[11.5px] leading-snug text-ink-soft">
-                        删除后，这个空间的所有打卡记录都无法恢复。
+                        删除后，空间「{workspace.name}」及其所有打卡记录都无法恢复。
                       </p>
                       <div className="mt-2 flex gap-2">
                         <button
@@ -297,7 +297,7 @@ export function WorkspaceDialog({ open, onClose, onToast }: Props) {
         )}
 
         <p className="mt-3 text-center text-[11px] leading-relaxed text-ink-faint">
-          数据只保存在这台设备的浏览器里，可以用来区分家里的每个人。
+          数据只保存在当前浏览器里，可以用来区分家里的每个人。
         </p>
       </div>
 

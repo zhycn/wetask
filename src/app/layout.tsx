@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
 });
 
 const SITE_TITLE = "WeTask · 不知道做什么时，上 WeTask";
-const SITE_DESCRIPTION = `WeTask 是一个开箱即用的微任务打卡站：${totalTaskCount} 个 3–25 分钟就能做完的小事，抽一个、做完、勾一下，记录连续打卡与成就面板。无需注册，数据只保存在你的浏览器。`;
+const SITE_DESCRIPTION = `WeTask 是一个开箱即用的微任务打卡站：${totalTaskCount} 个 3–25 分钟就能做完的小事，抽一个、做完、勾一下，记录连续打卡、解锁成就徽章、查看统计面板。无需注册，数据只保存在你的浏览器。`;
 const OG_DESCRIPTION = `${totalTaskCount} 个 3–25 分钟就能做完的微任务，抽一个、做完、勾一下。开箱即用的打卡任务池，无需注册。`;
 const TWITTER_DESCRIPTION = `${totalTaskCount} 个 3–25 分钟就能做完的微任务，抽一个、做完、勾一下。`;
 

@@ -176,7 +176,7 @@ export function AchievementSheet({
                 <span className="font-medium text-ink-soft">{workspaceName}</span>
               ) : null}
               <span className="text-line-strong">·</span>
-              只保存在这台设备
+              只保存在当前浏览器
             </p>
           </div>
           <button
@@ -280,7 +280,7 @@ export function AchievementSheet({
                 <div className="flex items-baseline justify-between">
                   <h3 className="text-[13px] font-semibold">最近 7 天</h3>
                   <span className="text-[11px] text-ink-faint">
-                    本周 {stats.weekCheckins} 项
+                    近 7 天 {stats.weekCheckins} 项
                     {stats.prevWeekCheckins > 0 && (
                       <span
                         className={cn(
@@ -290,7 +290,7 @@ export function AchievementSheet({
                             : "text-ink-soft",
                         )}
                       >
-                        {weekDelta >= 0 ? `+${weekDelta}` : weekDelta}
+                        较前 7 天 {weekDelta >= 0 ? `+${weekDelta}` : weekDelta}
                       </span>
                     )}
                   </span>
@@ -503,7 +503,7 @@ export function AchievementSheet({
                 {confirmReset ? (
                   <div className="flex items-center gap-2 rounded-2xl border border-red-500/25 bg-red-500/5 p-2.5">
                     <p className="flex-1 pl-1 text-[11.5px] leading-snug text-ink-soft">
-                      清空后所有打卡记录都会消失，无法恢复。
+                      清空后，「{workspaceName ?? "当前空间"}」内的所有打卡记录都会消失，无法恢复。
                     </p>
                     <button
                       type="button"
@@ -530,7 +530,7 @@ export function AchievementSheet({
                     className="mx-auto flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] text-ink-faint transition hover:text-red-600 dark:hover:text-red-400"
                   >
                     <IconTrash className="h-3.5 w-3.5" />
-                    清空打卡记录
+                    清空当前空间记录
                   </button>
                 )}
                 <p className="mt-3 text-center text-[11px] leading-relaxed text-ink-faint">

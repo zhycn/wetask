@@ -248,7 +248,7 @@ export function FilterBar({
 
             <p className="ml-auto hidden text-[12px] text-ink-faint lg:block">
               显示 <span className="num font-semibold text-ink-soft">{visibleCount}</span> 项 ·
-              今日已完成 <span className="num font-semibold text-ink-soft">{doneCount}</span> 项
+              今日共完成 <span className="num font-semibold text-ink-soft">{doneCount}</span> 项
             </p>
 
             {dirty && (
@@ -257,7 +257,7 @@ export function FilterBar({
                 onClick={resetAll}
                 className="inline-flex h-9 shrink-0 items-center rounded-full border border-line px-3 text-[12px] text-ink-soft transition hover:border-line-strong hover:text-ink"
               >
-                重置
+                重置筛选
               </button>
             )}
           </div>
