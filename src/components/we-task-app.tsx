@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { taskIndex, taskLists } from "@/data";
 import type { MicroTask, TaskList } from "@/data/types";
 import { AchievementSheet } from "./achievement-sheet";
-import { FilterBar, type Filters } from "./filter-bar";
+import { EMPTY_FILTERS, FilterBar, type Filters } from "./filter-bar";
 import { HelpDialog } from "./help-dialog";
 import { HiddenDialog } from "./hidden-dialog";
 import { Hero } from "./hero";
@@ -27,8 +27,6 @@ import { DAILY_MAX_COUNT, DAILY_RANK_STEP, getDailyRankState } from "@/lib/ranks
 import { formatDateLabel, greeting } from "@/lib/date";
 
 type Pick = { task: MicroTask; list: TaskList } | null;
-
-const EMPTY_FILTERS: Filters = { category: "all", maxMin: null, query: "", hideDone: false };
 
 function completionMessage(count: number): string {
   if (count > DAILY_MAX_COUNT) return `已打卡 · 今天第 ${count} 项`;
@@ -261,6 +259,7 @@ export function WeTaskApp() {
     : filters.category === "all"
       ? "全部领域"
       : (taskLists.find((list) => list.id === filters.category)?.name ?? "全部领域");
+  const pickerPool = pick ? pick.list.tasks.filter((task) => !hidden.set.has(task.id)) : [];
 
   return (
     <div id="top" className="relative min-h-dvh">
@@ -304,6 +303,7 @@ export function WeTaskApp() {
 
         <FilterBar
           lists={taskLists}
+          hiddenIds={hidden.set}
           filters={filters}
           visibleCount={visibleCount}
           totalCount={availableTotal}
@@ -373,8 +373,8 @@ export function WeTaskApp() {
         progress={
           pick
             ? {
-                done: pick.list.tasks.filter((task) => doneToday.has(task.id)).length,
-                total: pick.list.tasks.length,
+                done: pickerPool.filter((task) => doneToday.has(task.id)).length,
+                total: pickerPool.length,
               }
             : null
         }

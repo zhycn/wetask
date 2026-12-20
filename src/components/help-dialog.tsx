@@ -2,6 +2,7 @@
 
 import { useInstall } from "@/hooks/use-install";
 import { taskLists } from "@/data";
+import { DAILY_MAX_COUNT, DAILY_RANK_STEP, DAILY_RANKS } from "@/lib/ranks";
 import { Modal } from "./modal";
 import { IconArrowRight, IconClose, IconDice } from "./icons";
 
@@ -36,10 +37,17 @@ const SHORTCUTS = [
   { key: "Enter", label: "在抽任务弹层里直接打卡" },
 ];
 
+const TOP_RANK = DAILY_RANKS[DAILY_RANKS.length - 1];
+
 export function HelpDialog({ open, onClose, onStart }: Props) {
   const { canInstall, install } = useInstall();
   return (
-    <Modal open={open} onClose={onClose} labelledBy="help-title" className="sm:max-w-[440px]">
+    <Modal
+      open={open}
+      onClose={onClose}
+      labelledBy="help-title"
+      className="max-h-[calc(100dvh-2rem)] sm:max-w-[440px]"
+    >
       <header className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
         <div>
           <h2 id="help-title" className="text-[15px] font-semibold tracking-tight">
@@ -57,7 +65,7 @@ export function HelpDialog({ open, onClose, onStart }: Props) {
         </button>
       </header>
 
-      <div className="px-5 py-4">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
         <ol className="space-y-3">
           {STEPS.map((step, index) => (
             <li
@@ -80,6 +88,27 @@ export function HelpDialog({ open, onClose, onStart }: Props) {
             </li>
           ))}
         </ol>
+
+        <div className="mt-4 rounded-2xl border border-line p-3">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="text-[12px] font-semibold">每日段位</p>
+            <span className="text-[10.5px] text-ink-faint">1 项 = 1 星</span>
+          </div>
+          <p className="mt-1.5 text-[11.5px] leading-relaxed text-ink-soft">
+            每完成 1 项点亮 1 颗星，{DAILY_RANK_STEP} 颗星升一段；{DAILY_RANK_STEP} 项达成今日保底，
+            {DAILY_MAX_COUNT} 项升到{TOP_RANK?.name} 5 星。
+          </p>
+          <div className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-ink-soft">
+            {DAILY_RANKS.map((rank) => (
+              <div key={rank.name} className="flex items-center justify-between gap-2">
+                <span className="font-medium text-ink">{rank.name}</span>
+                <span className="num text-ink-faint">
+                  {rank.min}–{Math.min(rank.min + DAILY_RANK_STEP - 1, DAILY_MAX_COUNT)} 项
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
 
         <div className="mt-4 rounded-2xl border border-line p-3">
           <p className="text-[12px] font-semibold">键盘快捷键</p>

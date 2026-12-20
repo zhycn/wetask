@@ -14,8 +14,16 @@ export type Filters = {
   hideDone: boolean;
 };
 
+export const EMPTY_FILTERS: Filters = {
+  category: "all",
+  maxMin: null,
+  query: "",
+  hideDone: false,
+};
+
 type Props = {
   lists: TaskList[];
+  hiddenIds: ReadonlySet<string>;
   filters: Filters;
   visibleCount: number;
   totalCount: number;
@@ -25,6 +33,7 @@ type Props = {
 
 export function FilterBar({
   lists,
+  hiddenIds,
   filters,
   visibleCount,
   totalCount,
@@ -49,14 +58,21 @@ export function FilterBar({
         target?.tagName === "INPUT" || target?.tagName === "TEXTAREA" || target?.isContentEditable;
       if (event.key === "/" && !typing && !hasOpenModal()) {
         event.preventDefault();
-        searchRef.current?.focus();
+        const input = searchRef.current;
+        if (!input) return;
+        if (input.offsetParent === null) {
+          setMobileOpen(true);
+          window.requestAnimationFrame(() => searchRef.current?.focus());
+        } else {
+          input.focus();
+        }
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const resetAll = () => onChange({ category: "all", maxMin: null, query: "", hideDone: false });
+  const resetAll = () => onChange(EMPTY_FILTERS);
 
   return (
     <section
@@ -84,7 +100,7 @@ export function FilterBar({
               >
                 <span className="text-[13px] leading-none">{list.icon}</span>
                 {list.name}
-                <Count>{list.tasks.length}</Count>
+                <Count>{list.tasks.filter((task) => !hiddenIds.has(task.id)).length}</Count>
               </Chip>
             ))}
           </div>
@@ -114,6 +130,7 @@ export function FilterBar({
             type="button"
             onClick={() => setMobileOpen((open) => !open)}
             aria-expanded={mobileOpen}
+            aria-controls="advanced-filters"
             aria-label="更多筛选"
             className={cn(
               "relative grid h-9 w-9 shrink-0 place-items-center rounded-full border transition lg:hidden",
@@ -130,6 +147,7 @@ export function FilterBar({
         </div>
 
         <div
+          id="advanced-filters"
           className={cn(
             "gap-2.5",
             mobileOpen ? "flex flex-col items-stretch" : "hidden",

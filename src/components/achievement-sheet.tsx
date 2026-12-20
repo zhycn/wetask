@@ -68,6 +68,19 @@ export function AchievementSheet({
     [lists, stats.byList],
   );
 
+  const completedTasks = useMemo(() => {
+    const meta = new Map(
+      lists.flatMap((list) => list.tasks.map((task) => [task.id, { task, list }] as const)),
+    );
+    return Object.entries(stats.byTask)
+      .flatMap(([taskId, count]) => {
+        const entry = meta.get(taskId);
+        return entry ? [{ ...entry, count }] : [];
+      })
+      .sort((a, b) => b.count - a.count);
+  }, [lists, stats.byTask]);
+
+  const totalTaskCount = lists.reduce((sum, list) => sum + list.tasks.length, 0);
   const maxDay = Math.max(1, ...stats.last7.map((day) => day.count));
   const maxList = Math.max(1, ...ranked.map((entry) => entry.count));
   const maxMonth = Math.max(1, ...stats.last30.map((day) => day.count));
@@ -101,8 +114,10 @@ export function AchievementSheet({
     const link = document.createElement("a");
     link.href = url;
     link.download = `wetask-backup-${stats.today || "export"}.json`;
+    document.body.append(link);
     link.click();
-    URL.revokeObjectURL(url);
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     onToast("备份文件已导出");
   };
 
@@ -249,7 +264,7 @@ export function AchievementSheet({
                   icon={<IconTarget className="h-3.5 w-3.5" />}
                   label="解锁任务"
                   value={stats.uniqueTasksDone}
-                  unit={`/${lists.reduce((sum, list) => sum + list.tasks.length, 0)}`}
+                  unit={`/${totalTaskCount}`}
                 />
               </div>
 
@@ -398,6 +413,37 @@ export function AchievementSheet({
                     </div>
                   ))}
                 </div>
+              </section>
+
+              {/* 已完成任务 */}
+              <section className="mt-6">
+                <div className="flex items-baseline justify-between">
+                  <h3 className="text-[13px] font-semibold">已完成任务</h3>
+                  <span className="num text-[11px] text-ink-faint">
+                    {completedTasks.length}/{totalTaskCount}
+                  </span>
+                </div>
+                <ul className="mt-3 space-y-1.5">
+                  {completedTasks.map(({ task, list, count }) => (
+                    <li
+                      key={task.id}
+                      className="flex items-center gap-2.5 rounded-xl border border-line bg-raised px-3 py-2"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="h-1.5 w-1.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: list.color }}
+                      />
+                      <span className="min-w-0 flex-1 truncate text-[12px] text-ink-soft">
+                        {task.title}
+                      </span>
+                      <span className="shrink-0 text-[10.5px] text-ink-faint">{list.name}</span>
+                      <span className="num shrink-0 text-[11px] font-semibold text-ink-soft">
+                        {count} 次
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               </section>
 
               {/* 徽章 */}
