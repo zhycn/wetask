@@ -13,7 +13,6 @@ type Props = {
   onOpenAchievements: () => void;
   onOpenHelp: () => void;
   workspace: Workspace | null;
-  workspaceCount: number;
   onOpenWorkspaces: () => void;
 };
 
@@ -24,7 +23,6 @@ export function SiteHeader({
   onOpenAchievements,
   onOpenHelp,
   workspace,
-  workspaceCount,
   onOpenWorkspaces,
 }: Props) {
   return (
@@ -40,7 +38,7 @@ export function SiteHeader({
           </span>
         </a>
 
-        <WorkspaceSwitcher active={workspace} count={workspaceCount} onClick={onOpenWorkspaces} />
+        <WorkspaceSwitcher active={workspace} onClick={onOpenWorkspaces} />
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
           <span
@@ -73,10 +71,11 @@ export function SiteHeader({
           <button
             type="button"
             onClick={onOpenAchievements}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-ink px-3.5 text-[13px] font-semibold text-paper transition hover:opacity-85 active:scale-[0.98] sm:gap-2 sm:px-4"
+            aria-label="我的成就"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-ink text-[13px] font-semibold whitespace-nowrap text-paper transition hover:opacity-85 active:scale-[0.98] sm:w-auto sm:gap-2 sm:px-4"
           >
             <IconTrophy className="h-4 w-4" />
-            我的成就
+            <span className="hidden sm:inline">我的成就</span>
           </button>
         </div>
       </div>

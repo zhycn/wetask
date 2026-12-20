@@ -66,11 +66,11 @@ export function TaskPicker({
         style={{ background: `linear-gradient(90deg, ${color}, ${withAlpha(color, 0.35)})` }}
       />
 
-      <div className="p-6 sm:p-7">
+      <div className="min-h-0 overflow-y-auto overscroll-contain p-6 sm:p-7">
         <div className="flex items-center justify-between gap-3">
           <span
-            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium"
-            style={{ backgroundColor: withAlpha(color, 0.12), color }}
+            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium text-ink"
+            style={{ backgroundColor: withAlpha(color, 0.12) }}
           >
             <span aria-hidden="true">{pick?.list.icon ?? "✨"}</span>
             {pick ? pick.list.name : scopeLabel}
@@ -128,7 +128,7 @@ export function TaskPicker({
               <button
                 type="button"
                 onClick={onComplete}
-                className="inline-flex h-11 flex-[1.35] items-center justify-center gap-2 rounded-full bg-brand text-[14px] font-semibold text-brand-ink shadow-[0_12px_26px_-14px_rgba(226,85,43,0.95)] transition hover:brightness-105 active:scale-[0.99]"
+                className="inline-flex h-11 flex-[1.35] items-center justify-center gap-2 rounded-full bg-brand-solid text-[14px] font-semibold text-brand-ink shadow-[0_12px_26px_-14px_rgba(226,85,43,0.95)] transition hover:brightness-105 active:scale-[0.99]"
               >
                 <IconCheck className="h-4 w-4" />
                 完成，打卡
@@ -167,7 +167,7 @@ export function TaskPicker({
               <button
                 type="button"
                 onClick={onOpenAchievements}
-                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-brand text-[14px] font-semibold text-brand-ink"
+                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-brand-solid text-[14px] font-semibold text-brand-ink"
               >
                 看我的成就
               </button>
@@ -186,17 +186,21 @@ export function TaskPicker({
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-line bg-sunken/40 px-5 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] text-[11px] text-ink-faint">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-t border-line bg-sunken/40 px-5 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] text-[11px] text-ink-faint">
         <span>抽到不想做的就换一条，不扣分。</span>
         <span className="hidden items-center gap-2 sm:flex">
           <kbd className="rounded border border-line bg-raised px-1.5 py-0.5 font-sans text-[10px] text-ink-soft">
             R
           </kbd>
           换一条
-          <kbd className="rounded border border-line bg-raised px-1.5 py-0.5 font-sans text-[10px] text-ink-soft">
-            ↵
-          </kbd>
-          打卡
+          {pick && (
+            <>
+              <kbd className="rounded border border-line bg-raised px-1.5 py-0.5 font-sans text-[10px] text-ink-soft">
+                ↵
+              </kbd>
+              打卡
+            </>
+          )}
         </span>
       </div>
     </Modal>

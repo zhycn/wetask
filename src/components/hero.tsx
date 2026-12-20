@@ -37,7 +37,7 @@ export function Hero({
               <span className="absolute inline-flex h-full w-full rounded-full bg-brand opacity-60" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-brand" />
             </span>
-            {greeting}，今天是 {dateLabel}
+            {dateLabel ? `${greeting}，今天是 ${dateLabel}` : greeting}
           </div>
 
           <h1
@@ -74,7 +74,7 @@ export function Hero({
             <button
               type="button"
               onClick={onPick}
-              className="group inline-flex h-12 items-center gap-2.5 rounded-full bg-brand pl-5 pr-6 text-[15px] font-semibold text-brand-ink shadow-[0_14px_30px_-14px_rgba(226,85,43,0.9)] transition hover:brightness-105 active:scale-[0.985]"
+              className="group inline-flex h-12 items-center gap-2.5 rounded-full bg-brand-solid pl-5 pr-6 text-[15px] font-semibold text-brand-ink shadow-[0_14px_30px_-14px_rgba(226,85,43,0.9)] transition hover:brightness-105 active:scale-[0.985]"
             >
               <IconDice className="h-[18px] w-[18px] transition-transform duration-300 group-hover:-rotate-12" />
               随机来一个
@@ -92,27 +92,27 @@ export function Hero({
             </button>
           </div>
 
-          <dl className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3 text-[13px]">
+          <dl className="mt-8 flex flex-wrap items-baseline gap-x-5 gap-y-3 text-[13px] sm:gap-x-7">
             <div className="flex items-baseline gap-2">
               <dt className="text-ink-faint">今日完成</dt>
               <dd className="num text-[17px] font-bold">{todayDone}</dd>
             </div>
-            <div className="h-3 w-px bg-line" />
+            <div className="hidden h-3 w-px self-center bg-line sm:block" />
             <div className="flex items-baseline gap-2">
-              <dt className="flex items-center gap-1 text-ink-faint">
-                <IconFlame className="h-3.5 w-3.5 text-brand" />
+              <dt className="text-ink-faint">
+                <IconFlame className="mr-1 inline-block h-3.5 w-3.5 align-[-0.15em] text-brand" />
                 连续
               </dt>
               <dd className="num text-[17px] font-bold">{currentStreak}</dd>
               <span className="text-ink-faint">天</span>
             </div>
-            <div className="h-3 w-px bg-line" />
+            <div className="hidden h-3 w-px self-center bg-line sm:block" />
             <div className="flex items-baseline gap-2">
               <dt className="text-ink-faint">累计</dt>
               <dd className="num text-[17px] font-bold">{totalCheckins}</dd>
               <span className="text-ink-faint">项</span>
             </div>
-            <div className="hidden h-3 w-px bg-line sm:block" />
+            <div className="hidden h-3 w-px self-center bg-line sm:block" />
             <div className="hidden items-baseline gap-2 sm:flex">
               <dt className="text-ink-faint">任务池</dt>
               <dd className="num text-[17px] font-bold">{listCount}</dd>

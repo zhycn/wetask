@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import type { MicroTask, TaskList } from "@/data/types";
 import { cn, withAlpha } from "@/lib/utils";
 import { IconCheck, IconDice } from "./icons";
@@ -30,8 +31,8 @@ export function ListCard({
 
   return (
     <section
-      className="animate-rise group/list flex flex-col rounded-[26px] border border-line bg-raised p-5 shadow-soft transition-shadow duration-300 hover:shadow-lift"
-      style={{ "--rise-delay": `${index * 60}ms` } as React.CSSProperties}
+      className="animate-rise flex flex-col rounded-[26px] border border-line bg-raised p-5 shadow-soft transition-shadow duration-300 hover:shadow-lift"
+      style={{ "--rise-delay": `${index * 60}ms` } as CSSProperties}
       aria-labelledby={`list-${list.id}`}
     >
       <header className="flex items-start gap-3">
@@ -61,7 +62,7 @@ export function ListCard({
           onClick={() => onPickFromList(list.id)}
           aria-label={`从「${list.name}」随机抽一个微任务`}
           title="从这个清单随机抽一个"
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-faint transition hover:bg-sunken hover:text-ink focus-visible:opacity-100 sm:opacity-0 sm:group-hover/list:opacity-100"
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-faint transition hover:bg-sunken hover:text-ink"
         >
           <IconDice className="h-4 w-4" />
         </button>
@@ -107,7 +108,7 @@ export function ListCard({
                         ? ({
                             backgroundColor: list.color,
                             "--flash-color": withAlpha(list.color, 0.45),
-                          } as React.CSSProperties)
+                          } as CSSProperties)
                         : undefined
                     }
                   >

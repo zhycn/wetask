@@ -21,7 +21,7 @@ export function TodayStrip({ tasks, onUndo, onOpenAchievements }: Props) {
       className="animate-fade-up mt-6 flex items-center gap-3 rounded-2xl border border-line bg-raised/70 px-3.5 py-2.5"
     >
       <div className="flex shrink-0 items-center gap-2 text-[12px] font-medium text-ink-soft">
-        <span className="grid h-5 w-5 place-items-center rounded-full bg-brand text-brand-ink">
+        <span className="grid h-5 w-5 place-items-center rounded-full bg-brand-solid text-brand-ink">
           <IconCheck className="h-3 w-3" />
         </span>
         今天完成
@@ -45,7 +45,7 @@ export function TodayStrip({ tasks, onUndo, onOpenAchievements }: Props) {
                   style={{ backgroundColor: task.color }}
                 />
                 <span className="truncate">{task.title}</span>
-                <IconClose className="h-3 w-3 shrink-0 opacity-0 transition group-hover:opacity-70" />
+                <IconClose className="h-3 w-3 shrink-0 opacity-50 transition group-hover:opacity-90" />
               </button>
             </li>
           ))}

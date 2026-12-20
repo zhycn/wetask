@@ -5,12 +5,11 @@ import { IconChevronDown } from "./icons";
 
 type Props = {
   active: Workspace | null;
-  count: number;
   onClick: () => void;
 };
 
 /** 页头的空间入口：显示当前是谁的空间，点开可以切换或新建。 */
-export function WorkspaceSwitcher({ active, count, onClick }: Props) {
+export function WorkspaceSwitcher({ active, onClick }: Props) {
   return (
     <button
       type="button"
@@ -27,11 +26,6 @@ export function WorkspaceSwitcher({ active, count, onClick }: Props) {
       <span className="hidden max-w-[92px] truncate text-[12px] font-medium text-ink sm:block">
         {active?.name ?? "我的打卡"}
       </span>
-      {count > 1 && (
-        <span className="hidden rounded-full bg-sunken px-1.5 py-0.5 text-[10px] font-semibold text-ink-soft sm:inline">
-          {count}
-        </span>
-      )}
       <IconChevronDown className="h-3 w-3 shrink-0 text-ink-faint transition group-hover:text-ink-soft" />
     </button>
   );

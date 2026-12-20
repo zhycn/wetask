@@ -63,15 +63,28 @@ export function ListBoard({
           </p>
           <h3 className="mt-3 text-[15px] font-semibold">没有找到符合的微任务</h3>
           <p className="mt-1 text-[12.5px] text-ink-faint">
-            换个关键词，或者把时长和领域筛选放宽一点。
+            {hiddenCount > 0
+              ? "可以放宽筛选条件，或者检查已屏蔽的任务。"
+              : "换个关键词，或者把时长和领域筛选放宽一点。"}
           </p>
-          <button
-            type="button"
-            onClick={onResetFilters}
-            className="mt-5 inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-raised px-4 text-[12.5px] font-medium text-ink transition hover:border-line-strong"
-          >
-            清除全部筛选
-          </button>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={onResetFilters}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-raised px-4 text-[12.5px] font-medium text-ink transition hover:border-line-strong"
+            >
+              清除全部筛选
+            </button>
+            {hiddenCount > 0 && (
+              <button
+                type="button"
+                onClick={onManageHidden}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-raised px-4 text-[12.5px] font-medium text-ink transition hover:border-line-strong"
+              >
+                管理已屏蔽任务（<span className="num">{hiddenCount}</span>）
+              </button>
+            )}
+          </div>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">

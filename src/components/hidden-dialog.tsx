@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import type { TaskList } from "@/data/types";
 import { Modal } from "./modal";
 import { IconClose, IconEyeOff, IconUndo } from "./icons";
@@ -19,10 +20,19 @@ export function HiddenDialog({ open, lists, hiddenIds, onClose, onUnhide, onUnhi
   const groups = lists
     .map((list) => ({ list, tasks: list.tasks.filter((task) => hidden.has(task.id)) }))
     .filter((group) => group.tasks.length > 0);
+  const finishRef = useRef<HTMLButtonElement>(null);
+  const hadHiddenRef = useRef(groups.length > 0);
+
+  useEffect(() => {
+    if (open && hadHiddenRef.current && groups.length === 0) {
+      finishRef.current?.focus();
+    }
+    hadHiddenRef.current = open && groups.length > 0;
+  }, [groups.length, open]);
 
   return (
     <Modal open={open} onClose={onClose} labelledBy="hidden-title" className="sm:max-w-[440px]">
-      <header className="flex items-start justify-between gap-3 border-b border-line px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4">
+      <header className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4">
         <div>
           <h2
             id="hidden-title"
@@ -48,7 +58,10 @@ export function HiddenDialog({ open, lists, hiddenIds, onClose, onUnhide, onUnhi
       <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
         {groups.length === 0 ? (
           <div className="py-12 text-center">
-            <div className="mx-auto grid h-14 w-14 place-items-center rounded-3xl bg-sunken text-[26px]">
+            <div
+              aria-hidden="true"
+              className="mx-auto grid h-14 w-14 place-items-center rounded-3xl bg-sunken text-[26px]"
+            >
               👀
             </div>
             <h3 className="mt-4 text-[14px] font-semibold">还没有屏蔽任何任务</h3>
@@ -94,8 +107,9 @@ export function HiddenDialog({ open, lists, hiddenIds, onClose, onUnhide, onUnhi
         )}
       </div>
 
-      <footer className="flex gap-2.5 border-t border-line px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <footer className="flex shrink-0 gap-2.5 border-t border-line px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <button
+          ref={finishRef}
           type="button"
           onClick={onClose}
           className="inline-flex h-10 flex-1 items-center justify-center rounded-full border border-line bg-raised text-[13px] font-medium text-ink transition hover:border-line-strong"

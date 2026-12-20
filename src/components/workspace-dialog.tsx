@@ -1,10 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { allTasks } from "@/data";
+import { useEffect, useRef, useState } from "react";
 import { useWorkspaces } from "@/hooks/use-workspaces";
-import { computeStats, loadProgress } from "@/lib/progress";
-import { MAX_WORKSPACES, WORKSPACE_EMOJIS, progressKeyFor, type Workspace } from "@/lib/workspaces";
+import { MAX_WORKSPACES, WORKSPACE_EMOJIS, type Workspace } from "@/lib/workspaces";
 import { cn } from "@/lib/utils";
 import { Modal } from "./modal";
 import { IconCheck, IconClose, IconPencil, IconPlus, IconTrash, IconUsers } from "./icons";
@@ -12,13 +10,10 @@ import { IconCheck, IconClose, IconPencil, IconPlus, IconTrash, IconUsers } from
 type Props = {
   open: boolean;
   onClose: () => void;
-  today: string;
   onToast: (message: string) => void;
 };
 
-type Summary = { done: number; streak: number };
-
-export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
+export function WorkspaceDialog({ open, onClose, onToast }: Props) {
   const spaces = useWorkspaces();
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
@@ -27,16 +22,12 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
   const [editName, setEditName] = useState("");
   const [editEmoji, setEditEmoji] = useState(WORKSPACE_EMOJIS[0] ?? "🌱");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const nameInputRef = useRef<HTMLInputElement>(null);
 
-  const summaries = useMemo(() => {
-    if (!open || !today) return {} as Record<string, Summary>;
-    const result: Record<string, Summary> = {};
-    for (const workspace of spaces.list) {
-      const stats = computeStats(loadProgress(progressKeyFor(workspace.id)), allTasks, today);
-      result[workspace.id] = { done: stats.todayDone, streak: stats.currentStreak };
-    }
-    return result;
-  }, [open, spaces.list, today]);
+  useEffect(() => {
+    if (!open || (!creating && editingId === null)) return;
+    nameInputRef.current?.focus();
+  }, [open, creating, editingId]);
 
   const resetForms = () => {
     setCreating(false);
@@ -97,7 +88,7 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
 
   return (
     <Modal open={open} onClose={closeDialog} labelledBy="ws-title" className="sm:max-w-[440px]">
-      <header className="flex items-start justify-between gap-3 border-b border-line px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4">
+      <header className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4">
         <div>
           <h2
             id="ws-title"
@@ -124,7 +115,6 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
         <ul className="space-y-2">
           {spaces.list.map((workspace) => {
             const isActive = workspace.id === spaces.activeId;
-            const summary = summaries[workspace.id];
 
             if (editingId === workspace.id) {
               return (
@@ -135,9 +125,11 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
                   <p className="text-[12px] font-semibold">编辑「{workspace.name}」</p>
                   <EmojiPicker value={editEmoji} onChange={setEditEmoji} />
                   <input
+                    ref={nameInputRef}
                     value={editName}
                     onChange={(event) => setEditName(event.target.value)}
                     onKeyDown={(event) => {
+                      if (event.nativeEvent.isComposing) return;
                       if (event.key === "Enter") handleSaveEdit();
                       if (event.key === "Escape") {
                         event.stopPropagation();
@@ -168,7 +160,7 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
                       <button
                         type="button"
                         onClick={() => setConfirmDelete(true)}
-                        className="ml-auto inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[12px] text-ink-faint transition hover:text-red-500"
+                        className="ml-auto inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[12px] text-ink-faint transition hover:text-red-600 dark:hover:text-red-400"
                       >
                         <IconTrash className="h-3.5 w-3.5" />
                         删除
@@ -184,7 +176,7 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
                         <button
                           type="button"
                           onClick={handleDelete}
-                          className="h-8 rounded-full bg-red-500 px-3 text-[11.5px] font-semibold text-white"
+                          className="h-8 rounded-full bg-red-600 px-3 text-[11.5px] font-semibold text-white"
                         >
                           确认删除
                         </button>
@@ -228,14 +220,11 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
                       <span className="flex items-center gap-1.5">
                         <span className="truncate text-[13px] font-semibold">{workspace.name}</span>
                         {isActive && (
-                          <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-brand px-1.5 py-0.5 text-[9.5px] font-medium text-brand-ink">
+                          <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-brand-solid px-1.5 py-0.5 text-[9.5px] font-medium text-brand-ink">
                             <IconCheck className="h-2.5 w-2.5" />
                             当前
                           </span>
                         )}
-                      </span>
-                      <span className="mt-0.5 block text-[11px] text-ink-faint">
-                        今日 {summary?.done ?? 0} 项 · 连续 {summary?.streak ?? 0} 天
                       </span>
                     </span>
                   </button>
@@ -258,9 +247,11 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
             <p className="text-[12px] font-semibold">新建空间</p>
             <EmojiPicker value={newEmoji} onChange={setNewEmoji} />
             <input
+              ref={nameInputRef}
               value={newName}
               onChange={(event) => setNewName(event.target.value)}
               onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing) return;
                 if (event.key === "Enter") handleCreate();
                 if (event.key === "Escape") {
                   event.stopPropagation();
@@ -277,7 +268,7 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
                 type="button"
                 onClick={handleCreate}
                 disabled={!newName.trim()}
-                className="h-8 rounded-full bg-brand px-3.5 text-[12px] font-semibold text-brand-ink disabled:opacity-50"
+                className="h-8 rounded-full bg-brand-solid px-3.5 text-[12px] font-semibold text-brand-ink disabled:opacity-50"
               >
                 创建并切换
               </button>
@@ -310,7 +301,7 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
         </p>
       </div>
 
-      <footer className="border-t border-line px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <footer className="shrink-0 border-t border-line px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <button
           type="button"
           onClick={closeDialog}

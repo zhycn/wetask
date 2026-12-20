@@ -1,11 +1,11 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import type { TaskList } from "@/data/types";
 import { parseProgress, type ProgressState, type Stats } from "@/lib/progress";
 import { buildShareText, renderShareCard } from "@/lib/share-card";
 import { formatDateLabel } from "@/lib/date";
-import { cn, withAlpha } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { Modal } from "./modal";
 import { SharePreview } from "./share-preview";
 import {
@@ -33,6 +33,10 @@ type Props = {
   onPick: () => void;
   onToast: (message: string) => void;
 };
+
+function heatColor(alpha: number) {
+  return `color-mix(in srgb, var(--heatmap-fill) ${Math.round(alpha * 100)}%, transparent)`;
+}
 
 export function AchievementSheet({
   open,
@@ -121,7 +125,7 @@ export function AchievementSheet({
     onToast("备份文件已导出");
   };
 
-  const handleImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImport = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
@@ -160,7 +164,7 @@ export function AchievementSheet({
   return (
     <>
       <Modal open={open} onClose={closeSheet} side="right" labelledBy="ach-title">
-        <header className="flex items-center justify-between gap-3 border-b border-line bg-raised px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4">
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line bg-raised px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4">
           <div>
             <h2 id="ach-title" className="text-[16px] font-semibold tracking-tight">
               我的成就
@@ -188,7 +192,10 @@ export function AchievementSheet({
         <div className="flex-1 overflow-y-auto overscroll-contain px-5 pt-5 pb-6">
           {empty ? (
             <div className="py-14 text-center">
-              <div className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-brand-soft text-[30px]">
+              <div
+                aria-hidden="true"
+                className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-brand-soft text-[30px]"
+              >
                 🏁
               </div>
               <h3 className="mt-4 text-[16px] font-semibold">还没有任何打卡记录</h3>
@@ -198,7 +205,7 @@ export function AchievementSheet({
               <button
                 type="button"
                 onClick={onPick}
-                className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-brand px-5 text-[13px] font-semibold text-brand-ink"
+                className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-brand-solid px-5 text-[13px] font-semibold text-brand-ink"
               >
                 先来一个微任务
               </button>
@@ -213,7 +220,7 @@ export function AchievementSheet({
                 >
                   🔥
                 </div>
-                <div className="flex items-center gap-1.5 text-[12px] font-medium text-brand">
+                <div className="flex items-center gap-1.5 text-[12px] font-medium text-brand-solid">
                   <IconFlame className="h-3.5 w-3.5" />
                   当前连续打卡
                 </div>
@@ -222,7 +229,7 @@ export function AchievementSheet({
                     {stats.currentStreak}
                   </span>
                   <span className="text-[13px] font-medium text-ink-soft">天</span>
-                  <span className="ml-1 rounded-full bg-brand/10 px-2 py-0.5 text-[10.5px] font-medium text-brand">
+                  <span className="ml-1 rounded-full bg-raised px-2 py-0.5 text-[10.5px] font-medium text-brand-solid">
                     最长 {stats.longestStreak} 天
                   </span>
                 </div>
@@ -278,7 +285,9 @@ export function AchievementSheet({
                       <span
                         className={cn(
                           "ml-1.5 font-medium",
-                          weekDelta >= 0 ? "text-emerald-600" : "text-ink-soft",
+                          weekDelta >= 0
+                            ? "text-emerald-700 dark:text-emerald-400"
+                            : "text-ink-soft",
                         )}
                       >
                         {weekDelta >= 0 ? `+${weekDelta}` : weekDelta}
@@ -310,12 +319,10 @@ export function AchievementSheet({
                             "grid aspect-square w-full max-w-[42px] place-items-center rounded-[11px] text-[12px] font-semibold transition",
                             day.count === 0
                               ? "border border-line/80 bg-sunken/50 text-ink-faint/50"
-                              : "text-white",
+                              : "text-ink",
                           )}
                           style={
-                            day.count > 0
-                              ? { backgroundColor: withAlpha("#e2552b", intensity) }
-                              : undefined
+                            day.count > 0 ? { backgroundColor: heatColor(intensity) } : undefined
                           }
                         >
                           {day.count > 0 ? day.count : ""}
@@ -346,15 +353,15 @@ export function AchievementSheet({
                     <span className="h-2.5 w-2.5 rounded-[3px] bg-sunken" />
                     <span
                       className="h-2.5 w-2.5 rounded-[3px]"
-                      style={{ backgroundColor: withAlpha("#e2552b", 0.35) }}
+                      style={{ backgroundColor: heatColor(0.35) }}
                     />
                     <span
                       className="h-2.5 w-2.5 rounded-[3px]"
-                      style={{ backgroundColor: withAlpha("#e2552b", 0.7) }}
+                      style={{ backgroundColor: heatColor(0.7) }}
                     />
                     <span
                       className="h-2.5 w-2.5 rounded-[3px]"
-                      style={{ backgroundColor: "#e2552b" }}
+                      style={{ backgroundColor: "var(--heatmap-fill)" }}
                     />
                     多
                   </span>
@@ -375,7 +382,7 @@ export function AchievementSheet({
                         )}
                         style={
                           level > 0
-                            ? { backgroundColor: withAlpha("#e2552b", 0.25 + level * 0.25) }
+                            ? { backgroundColor: heatColor(0.25 + level * 0.25) }
                             : undefined
                         }
                       />
@@ -460,56 +467,35 @@ export function AchievementSheet({
                     return (
                       <div
                         key={badge.id}
-                        title={`${badge.label} · ${badge.desc}`}
+                        title={`${badge.label} · ${badge.desc} · ${unlocked ? "已解锁" : "未解锁"}`}
                         className={cn(
                           "rounded-2xl border px-2 py-2.5 text-center transition",
                           unlocked
                             ? "border-brand/20 bg-brand-soft/60"
-                            : "border-line bg-sunken/40 opacity-55",
+                            : "border-line bg-sunken/40",
                         )}
                       >
-                        <div className="text-[18px]" aria-hidden="true">
+                        <span className="sr-only">{unlocked ? "已解锁：" : "未解锁："}</span>
+                        <div
+                          className={cn("text-[18px]", !unlocked && "opacity-60 grayscale")}
+                          aria-hidden="true"
+                        >
                           {unlocked ? "🏅" : "🔒"}
                         </div>
-                        <div className="mt-1 truncate text-[11px] font-semibold">{badge.label}</div>
+                        <div
+                          className={cn(
+                            "mt-1 truncate text-[11px] font-semibold",
+                            !unlocked && "text-ink-soft",
+                          )}
+                        >
+                          {badge.label}
+                        </div>
                         <div className="mt-0.5 truncate text-[9.5px] text-ink-faint">
                           {badge.desc}
                         </div>
                       </div>
                     );
                   })}
-                </div>
-              </section>
-
-              <section className="mt-6">
-                <div className="flex items-baseline justify-between">
-                  <h3 className="text-[13px] font-semibold">数据备份</h3>
-                  <span className="text-[10.5px] text-ink-faint">换设备、换浏览器时用得上</span>
-                </div>
-                <div className="mt-2.5 flex gap-2">
-                  <button
-                    type="button"
-                    onClick={handleExport}
-                    className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full border border-line bg-raised text-[12px] font-medium text-ink transition hover:border-line-strong"
-                  >
-                    <IconDownload className="h-3.5 w-3.5" />
-                    导出备份
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fileRef.current?.click()}
-                    className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full border border-line bg-raised text-[12px] font-medium text-ink transition hover:border-line-strong"
-                  >
-                    <IconUpload className="h-3.5 w-3.5" />
-                    导入备份
-                  </button>
-                  <input
-                    ref={fileRef}
-                    type="file"
-                    accept="application/json,.json"
-                    className="hidden"
-                    onChange={handleImport}
-                  />
                 </div>
               </section>
 
@@ -525,7 +511,7 @@ export function AchievementSheet({
                         onReset();
                         setConfirmReset(false);
                       }}
-                      className="h-8 shrink-0 rounded-full bg-red-500 px-3 text-[11.5px] font-semibold text-white"
+                      className="h-8 shrink-0 rounded-full bg-red-600 px-3 text-[11.5px] font-semibold text-white"
                     >
                       确认清空
                     </button>
@@ -541,7 +527,7 @@ export function AchievementSheet({
                   <button
                     type="button"
                     onClick={() => setConfirmReset(true)}
-                    className="mx-auto flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] text-ink-faint transition hover:text-red-500"
+                    className="mx-auto flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] text-ink-faint transition hover:text-red-600 dark:hover:text-red-400"
                   >
                     <IconTrash className="h-3.5 w-3.5" />
                     清空打卡记录
@@ -553,10 +539,42 @@ export function AchievementSheet({
               </div>
             </>
           )}
+
+          <section className="mt-6">
+            <div className="flex items-baseline justify-between">
+              <h3 className="text-[13px] font-semibold">数据备份</h3>
+              <span className="text-[10.5px] text-ink-faint">换设备、换浏览器时用得上</span>
+            </div>
+            <div className="mt-2.5 flex gap-2">
+              <button
+                type="button"
+                onClick={handleExport}
+                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full border border-line bg-raised text-[12px] font-medium text-ink transition hover:border-line-strong"
+              >
+                <IconDownload className="h-3.5 w-3.5" />
+                导出备份
+              </button>
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full border border-line bg-raised text-[12px] font-medium text-ink transition hover:border-line-strong"
+              >
+                <IconUpload className="h-3.5 w-3.5" />
+                导入备份
+              </button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="application/json,.json"
+                className="hidden"
+                onChange={handleImport}
+              />
+            </div>
+          </section>
         </div>
 
         {!empty && (
-          <footer className="border-t border-line bg-raised px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <footer className="shrink-0 border-t border-line bg-raised px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <div className="flex gap-2.5">
               <button
                 type="button"
@@ -597,7 +615,7 @@ function StatTile({
   value,
   unit,
 }: {
-  icon: React.ReactNode;
+  icon: ReactNode;
   label: string;
   value: number;
   unit: string;

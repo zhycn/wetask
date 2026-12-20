@@ -57,7 +57,7 @@ export function WeTaskApp() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [workspacesOpen, setWorkspacesOpen] = useState(false);
   const [hiddenOpen, setHiddenOpen] = useState(false);
-  const [toast, setToast] = useState<(ToastPayload & { id: number }) | null>(null);
+  const [toast, setToast] = useState<ToastPayload | null>(null);
 
   const toastTimer = useRef<number | null>(null);
   const prevToday = useRef<string | null>(null);
@@ -65,14 +65,14 @@ export function WeTaskApp() {
   useEffect(() => {
     if (!stats.today) return;
     if (prevToday.current && prevToday.current !== stats.today) {
-      setToast({ message: "新的一天，今天的清单已经刷新", id: Date.now() });
+      setToast({ message: "新的一天，今天的清单已经刷新" });
     }
     prevToday.current = stats.today;
   }, [stats.today]);
 
   const notify = useCallback((payload: ToastPayload | string) => {
     const next = typeof payload === "string" ? { message: payload } : payload;
-    setToast({ ...next, id: Date.now() });
+    setToast(next);
   }, []);
 
   useEffect(() => {
@@ -283,7 +283,6 @@ export function WeTaskApp() {
         onOpenAchievements={() => setAchievementsOpen(true)}
         onOpenHelp={() => setHelpOpen(true)}
         workspace={spaces.active}
-        workspaceCount={spaces.list.length}
         onOpenWorkspaces={() => setWorkspacesOpen(true)}
       />
 
@@ -295,7 +294,7 @@ export function WeTaskApp() {
           yesterdayCount={stats.yesterdayCount}
           totalTasks={availableTotal}
           listCount={taskLists.length}
-          dateLabel={stats.today ? formatDateLabel(stats.today) : "今天"}
+          dateLabel={stats.today ? formatDateLabel(stats.today) : ""}
           greeting={stats.today ? greeting(new Date()) : "你好"}
           onPick={() => openPicker()}
           onOpenAchievements={() => setAchievementsOpen(true)}
@@ -337,7 +336,7 @@ export function WeTaskApp() {
           <button
             type="button"
             onClick={() => openPicker()}
-            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-brand text-[14px] font-semibold text-brand-ink shadow-[0_10px_24px_-14px_rgba(226,85,43,0.9)] active:scale-[0.99]"
+            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-brand-solid text-[14px] font-semibold text-brand-ink shadow-[0_10px_24px_-14px_rgba(226,85,43,0.9)] active:scale-[0.99]"
           >
             <IconDice className="h-4 w-4" />
             随机来一个
@@ -395,7 +394,6 @@ export function WeTaskApp() {
       <WorkspaceDialog
         open={workspacesOpen}
         onClose={() => setWorkspacesOpen(false)}
-        today={stats.today}
         onToast={notify}
       />
 

@@ -25,7 +25,7 @@ export default function Error({
       <button
         type="button"
         onClick={reset}
-        className="mt-6 inline-flex h-11 items-center rounded-full bg-brand px-6 text-[14px] font-semibold text-brand-ink"
+        className="mt-6 inline-flex h-11 items-center rounded-full bg-brand-solid px-6 text-[14px] font-semibold text-brand-ink"
       >
         重新加载
       </button>
