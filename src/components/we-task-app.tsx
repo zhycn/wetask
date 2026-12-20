@@ -4,14 +4,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { taskIndex, taskLists } from "@/data";
 import type { MicroTask, TaskList } from "@/data/types";
 import { AchievementSheet } from "./achievement-sheet";
-import { BrandMark } from "./brand-mark";
 import { FilterBar, type Filters } from "./filter-bar";
 import { HelpDialog } from "./help-dialog";
 import { HiddenDialog } from "./hidden-dialog";
 import { Hero } from "./hero";
 import { IconDice, IconTrophy } from "./icons";
 import { ListBoard } from "./list-board";
+import { hasOpenModal } from "./modal";
 import { SiteHeader } from "./site-header";
+import { SiteFooter } from "./site-footer";
 import { TaskPicker } from "./task-picker";
 import { TodayStrip } from "./today-strip";
 import { WorkspaceDialog } from "./workspace-dialog";
@@ -22,12 +23,27 @@ import { useStoredState } from "@/hooks/use-stored-state";
 import { useWorkspaces } from "@/hooks/use-workspaces";
 import { useTheme } from "@/hooks/use-theme";
 import { isTaskHidden } from "@/lib/hidden-store";
-import { DAILY_GOAL } from "@/lib/constants";
+import { DAILY_MAX_COUNT, DAILY_RANK_STEP, getDailyRankState } from "@/lib/ranks";
 import { formatDateLabel, greeting } from "@/lib/date";
 
 type Pick = { task: MicroTask; list: TaskList } | null;
 
 const EMPTY_FILTERS: Filters = { category: "all", maxMin: null, query: "", hideDone: false };
+
+function completionMessage(count: number): string {
+  if (count > DAILY_MAX_COUNT) return `已打卡 · 今天第 ${count} 项`;
+  const { rank, stars } = getDailyRankState(count);
+  if (!rank) return `已打卡 · 今天第 ${count} 项`;
+  if (count === DAILY_RANK_STEP) return "今日保底达成 · 青铜5星 🎉";
+  if (count === DAILY_MAX_COUNT) {
+    return `今日满级 · ${rank.name}${DAILY_RANK_STEP}星 🎉`;
+  }
+  if (stars === DAILY_RANK_STEP) return `达成 ${rank.name}${stars}星 · 今天第 ${count} 项`;
+  if (stars === 1) {
+    return `${count === 1 ? "点亮" : "晋升"} ${rank.name}1星 · 今天第 ${count} 项`;
+  }
+  return `点亮 ${rank.name}${stars}星 · 今天第 ${count} 项`;
+}
 
 export function WeTaskApp() {
   const { state, stats, doneToday, toggle, reset, importProgress } = useProgress();
@@ -172,12 +188,13 @@ export function WeTaskApp() {
         notify("已撤销打卡");
         return;
       }
-      if (nextToday === DAILY_GOAL) {
-        notify(`今日目标达成 🎉 今天已完成 ${nextToday} 项`);
+      const message = completionMessage(nextToday);
+      if (nextToday === DAILY_RANK_STEP || nextToday === DAILY_MAX_COUNT) {
+        notify(message);
         return;
       }
       notify({
-        message: `已打卡 · 今天第 ${nextToday} 项`,
+        message,
         actionLabel: "撤销",
         action: () => toggle(taskId),
       });
@@ -196,10 +213,7 @@ export function WeTaskApp() {
     toggle(task.id);
     const nextToday = stats.todayDone + 1;
     notify({
-      message:
-        nextToday === DAILY_GOAL
-          ? `今日目标达成 🎉 已完成 ${nextToday} 项`
-          : `完成「${task.title}」· 今天第 ${nextToday} 项`,
+      message: completionMessage(nextToday),
       actionLabel: "再来一个",
       action: () => openPicker(pickerCategory),
     });
@@ -215,7 +229,7 @@ export function WeTaskApp() {
       ) {
         return;
       }
-      if (pickerOpen || achievementsOpen) return;
+      if (pickerOpen || achievementsOpen || hasOpenModal()) return;
       if (event.key.toLowerCase() === "r" && !event.metaKey && !event.ctrlKey && !event.altKey) {
         event.preventDefault();
         openPicker();
@@ -274,7 +288,7 @@ export function WeTaskApp() {
         onOpenWorkspaces={() => setWorkspacesOpen(true)}
       />
 
-      <main className="mx-auto w-full max-w-6xl px-4 pb-28 sm:px-6 sm:pb-10 lg:px-8">
+      <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
         <Hero
           todayDone={stats.todayDone}
           currentStreak={stats.currentStreak}
@@ -313,30 +327,9 @@ export function WeTaskApp() {
           hiddenCount={hiddenCount}
           onManageHidden={() => setHiddenOpen(true)}
         />
-
-        <footer className="mt-14 border-t border-line/70 pt-8 pb-8 sm:pb-12">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3">
-              <BrandMark size={28} />
-              <div>
-                <p className="text-[13px] font-semibold tracking-tight">WeTask</p>
-                <p className="text-[11.5px] text-ink-faint">不知道做什么时，上 WeTask</p>
-              </div>
-            </div>
-            <div className="text-[11.5px] leading-relaxed text-ink-faint sm:text-right">
-              <p>免费 · 无广告 · 无追踪 · 无需注册</p>
-              <p>数据只保存在本机浏览器，不上传任何内容</p>
-              <button
-                type="button"
-                onClick={() => setHelpOpen(true)}
-                className="mt-1.5 text-[11.5px] font-medium text-ink-soft underline decoration-line-strong underline-offset-4 transition hover:text-ink"
-              >
-                使用说明与快捷键
-              </button>
-            </div>
-          </div>
-        </footer>
       </main>
+
+      <SiteFooter onOpenHelp={() => setHelpOpen(true)} />
 
       {/* 移动端底部快捷操作 */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/92 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl sm:hidden">

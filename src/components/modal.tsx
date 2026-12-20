@@ -18,6 +18,10 @@ type Props = {
 /** 弹层栈：Esc / Tab 只作用于最上层，避免嵌套弹层一起关闭。 */
 const modalStack: symbol[] = [];
 
+export function hasOpenModal(): boolean {
+  return modalStack.length > 0;
+}
+
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
@@ -117,8 +121,8 @@ export function Modal({
         className={cn(
           "animate-sheet relative flex w-full flex-col overflow-hidden bg-raised shadow-[0_30px_80px_-20px_rgba(20,18,16,0.45)] outline-none",
           side === "center"
-            ? "rounded-t-[28px] sm:max-w-[420px] sm:rounded-[28px]"
-            : "h-dvh rounded-t-[28px] sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-[440px] sm:rounded-[28px]",
+            ? "rounded-t-[28px] sm:max-w-105 sm:rounded-[28px]"
+            : "h-dvh rounded-t-[28px] sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-110 sm:rounded-[28px]",
           className,
         )}
       >

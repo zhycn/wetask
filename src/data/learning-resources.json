@@ -1,0 +1,51 @@
+{
+  "title": "学习资源",
+  "description": "一些长期使用、值得收藏的学习站点。点击后会前往第三方网站。",
+  "groups": [
+    {
+      "title": "编程开发",
+      "links": [
+        { "name": "MDN Web Docs", "url": "https://developer.mozilla.org/zh-CN/" },
+        { "name": "freeCodeCamp", "url": "https://www.freecodecamp.org/chinese/" },
+        { "name": "CS50", "url": "https://cs50.harvard.edu/x/" },
+        { "name": "The Odin Project", "url": "https://www.theodinproject.com/" }
+      ]
+    },
+    {
+      "title": "数学科学",
+      "links": [
+        { "name": "Khan Academy", "url": "https://zh.khanacademy.org/" },
+        { "name": "3Blue1Brown", "url": "https://www.3blue1brown.com/" },
+        { "name": "MIT OpenCourseWare", "url": "https://ocw.mit.edu/" },
+        { "name": "PhET 互动模拟", "url": "https://phet.colorado.edu/zh_CN/" }
+      ]
+    },
+    {
+      "title": "语言阅读",
+      "links": [
+        { "name": "TED", "url": "https://www.ted.com/" },
+        { "name": "Project Gutenberg", "url": "https://www.gutenberg.org/" },
+        { "name": "Open Culture", "url": "https://www.openculture.com/" },
+        { "name": "LibriVox", "url": "https://librivox.org/" }
+      ]
+    },
+    {
+      "title": "公开课程",
+      "links": [
+        { "name": "中国大学MOOC", "url": "https://www.icourse163.org/" },
+        { "name": "学堂在线", "url": "https://www.xuetangx.com/" },
+        { "name": "Coursera", "url": "https://www.coursera.org/" },
+        { "name": "edX", "url": "https://www.edx.org/" }
+      ]
+    },
+    {
+      "title": "练习参考",
+      "links": [
+        { "name": "LeetCode 力扣", "url": "https://leetcode.cn/" },
+        { "name": "Kaggle Learn", "url": "https://www.kaggle.com/learn" },
+        { "name": "OpenStax", "url": "https://openstax.org/" },
+        { "name": "Exercism", "url": "https://exercism.org/" }
+      ]
+    }
+  ]
+}

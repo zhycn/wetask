@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { allTasks } from "@/data";
-import type { MicroTask } from "@/data/types";
 import { useWorkspaces } from "@/hooks/use-workspaces";
 import { computeStats, loadProgress } from "@/lib/progress";
 import { MAX_WORKSPACES, WORKSPACE_EMOJIS, progressKeyFor, type Workspace } from "@/lib/workspaces";
@@ -19,8 +18,6 @@ type Props = {
 
 type Summary = { done: number; streak: number };
 
-const TASK_META = allTasks as (MicroTask & { listId: string })[];
-
 export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
   const spaces = useWorkspaces();
   const [creating, setCreating] = useState(false);
@@ -35,7 +32,7 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
     if (!open || !today) return {} as Record<string, Summary>;
     const result: Record<string, Summary> = {};
     for (const workspace of spaces.list) {
-      const stats = computeStats(loadProgress(progressKeyFor(workspace.id)), TASK_META, today);
+      const stats = computeStats(loadProgress(progressKeyFor(workspace.id)), allTasks, today);
       result[workspace.id] = { done: stats.todayDone, streak: stats.currentStreak };
     }
     return result;
@@ -46,6 +43,11 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
     setNewName("");
     setEditingId(null);
     setConfirmDelete(false);
+  };
+
+  const closeDialog = () => {
+    resetForms();
+    onClose();
   };
 
   const startEdit = (workspace: Workspace) => {
@@ -94,7 +96,7 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
   };
 
   return (
-    <Modal open={open} onClose={onClose} labelledBy="ws-title" className="sm:max-w-[440px]">
+    <Modal open={open} onClose={closeDialog} labelledBy="ws-title" className="sm:max-w-[440px]">
       <header className="flex items-start justify-between gap-3 border-b border-line px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4">
         <div>
           <h2
@@ -110,7 +112,7 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
         </div>
         <button
           type="button"
-          onClick={onClose}
+          onClick={closeDialog}
           aria-label="关闭空间管理"
           className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-faint transition hover:bg-sunken hover:text-ink"
         >
@@ -137,7 +139,10 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
                     onChange={(event) => setEditName(event.target.value)}
                     onKeyDown={(event) => {
                       if (event.key === "Enter") handleSaveEdit();
-                      if (event.key === "Escape") resetForms();
+                      if (event.key === "Escape") {
+                        event.stopPropagation();
+                        resetForms();
+                      }
                     }}
                     maxLength={12}
                     aria-label="空间名字"
@@ -257,7 +262,10 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
               onChange={(event) => setNewName(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter") handleCreate();
-                if (event.key === "Escape") setCreating(false);
+                if (event.key === "Escape") {
+                  event.stopPropagation();
+                  setCreating(false);
+                }
               }}
               maxLength={12}
               placeholder="给这个空间起个名字，比如「小明」"
@@ -305,7 +313,7 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
       <footer className="border-t border-line px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <button
           type="button"
-          onClick={onClose}
+          onClick={closeDialog}
           className="h-10 w-full rounded-full border border-line bg-raised text-[13px] font-medium text-ink transition hover:border-line-strong"
         >
           完成

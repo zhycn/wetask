@@ -28,15 +28,16 @@ export function TodayStrip({ tasks, onUndo, onOpenAchievements }: Props) {
         <span className="num text-[13px] font-bold text-ink">{tasks.length}</span>
       </div>
 
-      <div className="min-w-0 flex-1 overflow-x-auto no-scrollbar [mask-image:linear-gradient(to_right,black_calc(100%-20px),transparent)] sm:[mask-image:none]">
+      <div className="min-w-0 flex-1 overflow-x-auto no-scrollbar mask-[linear-gradient(to_right,black_calc(100%-20px),transparent)] sm:mask-none">
         <ul className="flex items-center gap-1.5">
           {tasks.map((task) => (
             <li key={task.id} className="shrink-0">
               <button
                 type="button"
                 onClick={() => onUndo(task.id)}
+                aria-label={`撤销今天完成的「${task.title}」`}
                 title="点击撤销这一项"
-                className="group inline-flex max-w-[220px] items-center gap-1.5 rounded-full border border-line bg-paper px-2.5 py-1 text-[11.5px] text-ink-soft transition hover:border-line-strong hover:text-ink"
+                className="group inline-flex max-w-55 items-center gap-1.5 rounded-full border border-line bg-paper px-2.5 py-1 text-[11.5px] text-ink-soft transition hover:border-line-strong hover:text-ink"
               >
                 <span
                   aria-hidden="true"

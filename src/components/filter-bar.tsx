@@ -5,6 +5,7 @@ import type { TaskList } from "@/data/types";
 import { TIME_FILTERS } from "@/lib/constants";
 import { cn, withAlpha } from "@/lib/utils";
 import { IconClose, IconEyeOff, IconFilter, IconSearch } from "./icons";
+import { hasOpenModal } from "./modal";
 
 export type Filters = {
   category: string;
@@ -46,7 +47,7 @@ export function FilterBar({
       const target = event.target as HTMLElement | null;
       const typing =
         target?.tagName === "INPUT" || target?.tagName === "TEXTAREA" || target?.isContentEditable;
-      if (event.key === "/" && !typing) {
+      if (event.key === "/" && !typing && !hasOpenModal()) {
         event.preventDefault();
         searchRef.current?.focus();
       }

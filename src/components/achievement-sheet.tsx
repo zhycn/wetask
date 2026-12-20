@@ -47,9 +47,18 @@ export function AchievementSheet({
   onToast,
 }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const saveRequest = useRef(0);
   const [busy, setBusy] = useState<"save" | "copy" | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+
+  const closeSheet = () => {
+    saveRequest.current += 1;
+    setBusy(null);
+    setConfirmReset(false);
+    setPreview(null);
+    onClose();
+  };
 
   const ranked = useMemo(
     () =>
@@ -67,14 +76,15 @@ export function AchievementSheet({
   const unlockedCount = BADGES.filter((badge) => badge.test(stats)).length;
 
   const handleSave = async () => {
+    const request = ++saveRequest.current;
     setBusy("save");
     try {
       const dataUrl = await renderShareCard(stats, lists, stats.today);
-      setPreview(dataUrl);
+      if (request === saveRequest.current) setPreview(dataUrl);
     } catch {
-      onToast("生成图片失败了，试试复制文案");
+      if (request === saveRequest.current) onToast("生成图片失败了，试试复制文案");
     } finally {
-      setBusy(null);
+      if (request === saveRequest.current) setBusy(null);
     }
   };
 
@@ -134,7 +144,7 @@ export function AchievementSheet({
 
   return (
     <>
-      <Modal open={open} onClose={onClose} side="right" labelledBy="ach-title">
+      <Modal open={open} onClose={closeSheet} side="right" labelledBy="ach-title">
         <header className="flex items-center justify-between gap-3 border-b border-line bg-raised px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4">
           <div>
             <h2 id="ach-title" className="text-[16px] font-semibold tracking-tight">
@@ -152,7 +162,7 @@ export function AchievementSheet({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={closeSheet}
             aria-label="关闭成就面板"
             className="grid h-8 w-8 place-items-center rounded-full text-ink-faint transition hover:bg-sunken hover:text-ink"
           >
@@ -468,7 +478,6 @@ export function AchievementSheet({
                       onClick={() => {
                         onReset();
                         setConfirmReset(false);
-                        onToast("打卡记录已清空");
                       }}
                       className="h-8 shrink-0 rounded-full bg-red-500 px-3 text-[11.5px] font-semibold text-white"
                     >
