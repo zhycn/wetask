@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 
 type Props = {
   open: boolean;
   onClose: () => void;
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
   side?: "center" | "right";
   labelledBy?: string;
@@ -18,8 +18,12 @@ type Props = {
 /** 弹层栈：Esc / Tab 只作用于最上层，避免嵌套弹层一起关闭。 */
 const modalStack: symbol[] = [];
 
+export function hasOpenModal(): boolean {
+  return modalStack.length > 0;
+}
+
 const FOCUSABLE =
-  'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /** 可访问的弹层：Esc 关闭、焦点陷阱、滚动锁定、关闭后恢复焦点。 */
 export function Modal({
@@ -57,6 +61,7 @@ export function Modal({
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (modalStack[modalStack.length - 1] !== token) return;
+      if (event.isComposing) return;
       if (event.key === "Escape") {
         event.preventDefault();
         closeRef.current();
@@ -70,10 +75,14 @@ export function Modal({
       const first = nodes[0];
       const last = nodes[nodes.length - 1];
       if (!first || !last) return;
-      if (event.shiftKey && document.activeElement === first) {
+      const active = document.activeElement;
+      if (!panelRef.current.contains(active) || active === panelRef.current) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && active === first) {
         event.preventDefault();
         last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
+      } else if (!event.shiftKey && active === last) {
         event.preventDefault();
         first.focus();
       }
@@ -117,8 +126,8 @@ export function Modal({
         className={cn(
           "animate-sheet relative flex w-full flex-col overflow-hidden bg-raised shadow-[0_30px_80px_-20px_rgba(20,18,16,0.45)] outline-none",
           side === "center"
-            ? "rounded-t-[28px] sm:max-w-[420px] sm:rounded-[28px]"
-            : "h-dvh rounded-t-[28px] sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-[440px] sm:rounded-[28px]",
+            ? "max-h-[calc(100dvh-1rem)] rounded-t-[28px] sm:max-h-[calc(100dvh-3rem)] sm:max-w-105 sm:rounded-[28px]"
+            : "h-dvh rounded-t-[28px] sm:h-auto sm:max-h-[calc(100dvh-2rem)] sm:max-w-110 sm:rounded-[28px]",
           className,
         )}
       >

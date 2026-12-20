@@ -14,7 +14,9 @@
   --brand: #e2552b;
   --brand-strong: #c7431d;
   --brand-soft: #fceee8;
+  --brand-solid: #be3f1a;
   --brand-ink: #ffffff;
+  --heatmap-fill: #e2552b;
   --ring: rgba(226, 85, 43, 0.35);
   --shadow-soft: 0 1px 2px rgba(28, 26, 22, 0.04), 0 12px 32px -16px rgba(28, 26, 22, 0.16);
   --shadow-lift: 0 2px 4px rgba(28, 26, 22, 0.05), 0 24px 48px -24px rgba(28, 26, 22, 0.22);
@@ -33,7 +35,9 @@
   --brand: #ff7a4d;
   --brand-strong: #ff9470;
   --brand-soft: #2c1a12;
+  --brand-solid: #ff7a4d;
   --brand-ink: #1a0d07;
+  --heatmap-fill: #be3f1a;
   --ring: rgba(255, 122, 77, 0.4);
   --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -16px rgba(0, 0, 0, 0.6);
   --shadow-lift: 0 2px 6px rgba(0, 0, 0, 0.4), 0 24px 48px -24px rgba(0, 0, 0, 0.7);
@@ -50,6 +54,7 @@
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-brand: var(--brand);
+  --color-brand-solid: var(--brand-solid);
   --color-brand-strong: var(--brand-strong);
   --color-brand-soft: var(--brand-soft);
   --color-brand-ink: var(--brand-ink);

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { TaskList } from "@/data/types";
 import { TIME_FILTERS } from "@/lib/constants";
 import { cn, withAlpha } from "@/lib/utils";
 import { IconClose, IconEyeOff, IconFilter, IconSearch } from "./icons";
+import { hasOpenModal } from "./modal";
 
 export type Filters = {
   category: string;
@@ -13,8 +14,16 @@ export type Filters = {
   hideDone: boolean;
 };
 
+export const EMPTY_FILTERS: Filters = {
+  category: "all",
+  maxMin: null,
+  query: "",
+  hideDone: false,
+};
+
 type Props = {
   lists: TaskList[];
+  hiddenIds: ReadonlySet<string>;
   filters: Filters;
   visibleCount: number;
   totalCount: number;
@@ -24,6 +33,7 @@ type Props = {
 
 export function FilterBar({
   lists,
+  hiddenIds,
   filters,
   visibleCount,
   totalCount,
@@ -46,31 +56,45 @@ export function FilterBar({
       const target = event.target as HTMLElement | null;
       const typing =
         target?.tagName === "INPUT" || target?.tagName === "TEXTAREA" || target?.isContentEditable;
-      if (event.key === "/" && !typing) {
+      if (
+        event.key === "/" &&
+        !typing &&
+        !hasOpenModal() &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey
+      ) {
         event.preventDefault();
-        searchRef.current?.focus();
+        const input = searchRef.current;
+        if (!input) return;
+        if (input.offsetParent === null) {
+          setMobileOpen(true);
+          window.requestAnimationFrame(() => searchRef.current?.focus());
+        } else {
+          input.focus();
+        }
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const resetAll = () => onChange({ category: "all", maxMin: null, query: "", hideDone: false });
+  const resetAll = () => onChange(EMPTY_FILTERS);
 
   return (
-    <section
-      id="pool"
-      aria-label="筛选任务"
-      className="sticky top-16 z-30 -mx-4 mt-10 border-y border-line/70 bg-paper/90 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
-    >
+    <section id="pool" aria-label="筛选任务" className="mt-10 border-y border-line/70 py-3">
       <div className="flex flex-col gap-3">
         <div className="flex items-center gap-2">
           <div className="flex flex-1 items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar [mask-image:linear-gradient(to_right,black_calc(100%-28px),transparent)] sm:gap-1.5 sm:[mask-image:none]">
             <Chip
               active={filters.category === "all"}
-              color="#e2552b"
+              color="var(--brand-solid)"
+              solid
               onClick={() => onChange({ ...filters, category: "all" })}
             >
+              <span className="text-[13px] leading-none" aria-hidden="true">
+                ✨
+              </span>
               全部
               <Count>{totalCount}</Count>
             </Chip>
@@ -81,9 +105,11 @@ export function FilterBar({
                 color={list.color}
                 onClick={() => onChange({ ...filters, category: list.id })}
               >
-                <span className="text-[13px] leading-none">{list.icon}</span>
+                <span className="text-[13px] leading-none" aria-hidden="true">
+                  {list.icon}
+                </span>
                 {list.name}
-                <Count>{list.tasks.length}</Count>
+                <Count>{list.tasks.filter((task) => !hiddenIds.has(task.id)).length}</Count>
               </Chip>
             ))}
           </div>
@@ -98,10 +124,10 @@ export function FilterBar({
                 onClick={() => onChange({ ...filters, maxMin: option.value })}
                 aria-pressed={filters.maxMin === option.value}
                 className={cn(
-                  "rounded-full px-2.5 py-1.5 text-[12px] font-medium whitespace-nowrap transition",
+                  "h-9 rounded-full px-2.5 text-[12px] font-medium whitespace-nowrap transition",
                   filters.maxMin === option.value
-                    ? "bg-brand-soft text-brand ring-1 ring-brand/25 ring-inset"
-                    : "text-ink-faint hover:bg-sunken hover:text-ink-soft",
+                    ? "bg-brand-soft text-brand-solid ring-1 ring-brand/25 ring-inset"
+                    : "text-ink-soft hover:bg-sunken hover:text-ink",
                 )}
               >
                 {option.label}
@@ -113,11 +139,12 @@ export function FilterBar({
             type="button"
             onClick={() => setMobileOpen((open) => !open)}
             aria-expanded={mobileOpen}
+            aria-controls="advanced-filters"
             aria-label="更多筛选"
             className={cn(
               "relative grid h-9 w-9 shrink-0 place-items-center rounded-full border transition lg:hidden",
               mobileOpen || advancedActive
-                ? "border-brand/30 bg-brand-soft text-brand"
+                ? "border-brand/30 bg-brand-soft text-brand-solid"
                 : "border-line bg-raised text-ink-soft",
             )}
           >
@@ -129,6 +156,7 @@ export function FilterBar({
         </div>
 
         <div
+          id="advanced-filters"
           className={cn(
             "gap-2.5",
             mobileOpen ? "flex flex-col items-stretch" : "hidden",
@@ -143,9 +171,9 @@ export function FilterBar({
                 onClick={() => onChange({ ...filters, maxMin: option.value })}
                 aria-pressed={filters.maxMin === option.value}
                 className={cn(
-                  "rounded-full border px-3 py-1.5 text-[12px] font-medium whitespace-nowrap transition",
+                  "h-9 rounded-full border px-3 text-[12px] font-medium whitespace-nowrap transition",
                   filters.maxMin === option.value
-                    ? "border-brand/25 bg-brand-soft text-brand"
+                    ? "border-brand/25 bg-brand-soft text-brand-solid"
                     : "border-line bg-raised text-ink-soft",
                 )}
               >
@@ -169,7 +197,10 @@ export function FilterBar({
               {filters.query && (
                 <button
                   type="button"
-                  onClick={() => onChange({ ...filters, query: "" })}
+                  onClick={() => {
+                    onChange({ ...filters, query: "" });
+                    searchRef.current?.focus();
+                  }}
                   aria-label="清空搜索"
                   className="absolute top-1/2 right-2 grid h-5 w-5 -translate-y-1/2 place-items-center rounded-full text-ink-faint hover:bg-sunken hover:text-ink"
                 >
@@ -182,11 +213,11 @@ export function FilterBar({
               type="button"
               onClick={() => onChange({ ...filters, hideDone: !filters.hideDone })}
               aria-pressed={filters.hideDone}
-              aria-label={filters.hideDone ? "显示今天已完成的微任务" : "隐藏今天已完成的微任务"}
+              aria-label="隐藏今天已完成的微任务"
               className={cn(
                 "inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-full border text-[12px] font-medium transition lg:w-auto lg:justify-start lg:px-3",
                 filters.hideDone
-                  ? "border-brand/25 bg-brand-soft text-brand"
+                  ? "border-brand/25 bg-brand-soft text-brand-solid"
                   : "border-line bg-raised text-ink-soft hover:border-line-strong",
               )}
             >
@@ -194,7 +225,9 @@ export function FilterBar({
               <span
                 className={cn(
                   "hidden h-3.5 w-3.5 place-items-center rounded-full border lg:grid",
-                  filters.hideDone ? "border-brand bg-brand text-white" : "border-line-strong",
+                  filters.hideDone
+                    ? "border-brand-solid bg-brand-solid text-brand-ink"
+                    : "border-line-strong",
                 )}
               >
                 {filters.hideDone && (
@@ -215,16 +248,16 @@ export function FilterBar({
 
             <p className="ml-auto hidden text-[12px] text-ink-faint lg:block">
               显示 <span className="num font-semibold text-ink-soft">{visibleCount}</span> 项 ·
-              今日已完成 <span className="num font-semibold text-ink-soft">{doneCount}</span> 项
+              今日共完成 <span className="num font-semibold text-ink-soft">{doneCount}</span> 项
             </p>
 
             {dirty && (
               <button
                 type="button"
                 onClick={resetAll}
-                className="shrink-0 rounded-full border border-line px-2.5 py-1 text-[12px] text-ink-soft transition hover:border-line-strong hover:text-ink"
+                className="inline-flex h-9 shrink-0 items-center rounded-full border border-line px-3 text-[12px] text-ink-soft transition hover:border-line-strong hover:text-ink"
               >
-                重置
+                重置筛选
               </button>
             )}
           </div>
@@ -237,28 +270,36 @@ export function FilterBar({
 function Chip({
   active,
   color,
+  solid = false,
   onClick,
   children,
 }: {
   active: boolean;
   color: string;
+  solid?: boolean;
   onClick: () => void;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
+  const fill = solid ? color : `color-mix(in srgb, ${color} 65%, #000)`;
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-2 text-[13px] font-medium transition sm:py-1.5",
+        "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition",
         active
-          ? "border-transparent text-white shadow-sm"
+          ? cn("border-transparent shadow-sm", solid ? "text-brand-ink" : "text-white")
           : "border-line bg-raised text-ink-soft hover:border-line-strong hover:text-ink",
       )}
       style={
         active
-          ? { backgroundColor: color, boxShadow: `0 6px 16px -8px ${withAlpha(color, 0.9)}` }
+          ? {
+              backgroundColor: fill,
+              boxShadow: solid
+                ? "0 6px 16px -8px var(--brand-solid)"
+                : `0 6px 16px -8px ${withAlpha(color, 0.9)}`,
+            }
           : undefined
       }
     >
@@ -267,6 +308,6 @@ function Chip({
   );
 }
 
-function Count({ children }: { children: React.ReactNode }) {
-  return <span className="ml-0.5 text-[11px] opacity-60">{children}</span>;
+function Count({ children }: { children: ReactNode }) {
+  return <span className="ml-0.5 text-[11px]">{children}</span>;
 }

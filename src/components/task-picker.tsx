@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import type { MicroTask, TaskList } from "@/data/types";
 import { Modal } from "./modal";
-import { IconCheck, IconClose, IconDice, IconEyeOff, IconSparkle } from "./icons";
+import { IconArrowRight, IconCheck, IconClose, IconDice, IconEyeOff, IconSparkle } from "./icons";
 import { withAlpha } from "@/lib/utils";
 
 type Pick = { task: MicroTask; list: TaskList } | null;
@@ -16,6 +16,7 @@ type Props = {
   onReroll: () => void;
   onComplete: () => void;
   onOpenAchievements: () => void;
+  onBrowse: () => void;
   progress: { done: number; total: number } | null;
   onHide: () => void;
   hiddenCount: number;
@@ -30,6 +31,7 @@ export function TaskPicker({
   onReroll,
   onComplete,
   onOpenAchievements,
+  onBrowse,
   progress,
   onHide,
   hiddenCount,
@@ -66,11 +68,11 @@ export function TaskPicker({
         style={{ background: `linear-gradient(90deg, ${color}, ${withAlpha(color, 0.35)})` }}
       />
 
-      <div className="p-6 sm:p-7">
+      <div className="min-h-0 overflow-y-auto overscroll-contain p-6 sm:p-7">
         <div className="flex items-center justify-between gap-3">
           <span
-            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium"
-            style={{ backgroundColor: withAlpha(color, 0.12), color }}
+            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-medium text-ink"
+            style={{ backgroundColor: withAlpha(color, 0.12) }}
           >
             <span aria-hidden="true">{pick?.list.icon ?? "✨"}</span>
             {pick ? pick.list.name : scopeLabel}
@@ -128,10 +130,10 @@ export function TaskPicker({
               <button
                 type="button"
                 onClick={onComplete}
-                className="inline-flex h-11 flex-[1.35] items-center justify-center gap-2 rounded-full bg-brand text-[14px] font-semibold text-brand-ink shadow-[0_12px_26px_-14px_rgba(226,85,43,0.95)] transition hover:brightness-105 active:scale-[0.99]"
+                className="inline-flex h-11 flex-[1.35] items-center justify-center gap-2 rounded-full bg-brand-solid text-[14px] font-semibold text-brand-ink shadow-[0_12px_26px_-14px_rgba(226,85,43,0.95)] transition hover:brightness-105 active:scale-[0.99]"
               >
                 <IconCheck className="h-4 w-4" />
-                完成，打卡
+                完成并打卡
               </button>
             </div>
 
@@ -141,7 +143,7 @@ export function TaskPicker({
               className="mx-auto mt-3.5 flex w-fit items-center gap-1.5 rounded-full px-2 py-1 text-[11.5px] text-ink-faint transition hover:bg-sunken/60 hover:text-ink"
             >
               <IconEyeOff className="h-3.5 w-3.5" />
-              不感兴趣，以后别再抽到
+              不感兴趣，移出任务池
             </button>
           </>
         ) : (
@@ -153,21 +155,21 @@ export function TaskPicker({
               这个范围暂时没有可抽的任务
             </h2>
             <p className="mt-2.5 text-[13px] leading-relaxed text-ink-soft">
-              可能今天的都做完了，也可能被屏蔽了。换个领域，或者把屏蔽的任务放回来。
+              可能今天的都做完了，也可能被屏蔽了。去任务池换个领域或放宽筛选，也可以把屏蔽的任务放回来。
             </p>
             <div className="mt-7 flex gap-2.5">
               <button
                 type="button"
-                onClick={onReroll}
-                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-line bg-raised text-[14px] font-medium text-ink transition hover:border-line-strong"
+                onClick={onBrowse}
+                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-brand-solid text-[14px] font-semibold text-brand-ink"
               >
-                <IconDice className="h-4 w-4" />
-                换一批看看
+                去任务池看看
+                <IconArrowRight className="h-4 w-4" />
               </button>
               <button
                 type="button"
                 onClick={onOpenAchievements}
-                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-brand text-[14px] font-semibold text-brand-ink"
+                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-line bg-raised text-[14px] font-medium text-ink transition hover:border-line-strong"
               >
                 看我的成就
               </button>
@@ -186,17 +188,21 @@ export function TaskPicker({
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-line bg-sunken/40 px-5 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] text-[11px] text-ink-faint">
-        <span>抽到不想做的就换一条，不扣分。</span>
+      <div className="flex shrink-0 items-center justify-between gap-3 border-t border-line bg-sunken/40 px-5 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] text-[11px] text-ink-faint">
+        <span>抽到不想做的就换一条，没做成也没关系。</span>
         <span className="hidden items-center gap-2 sm:flex">
           <kbd className="rounded border border-line bg-raised px-1.5 py-0.5 font-sans text-[10px] text-ink-soft">
             R
           </kbd>
           换一条
-          <kbd className="rounded border border-line bg-raised px-1.5 py-0.5 font-sans text-[10px] text-ink-soft">
-            ↵
-          </kbd>
-          打卡
+          {pick && (
+            <>
+              <kbd className="rounded border border-line bg-raised px-1.5 py-0.5 font-sans text-[10px] text-ink-soft">
+                ↵
+              </kbd>
+              打卡
+            </>
+          )}
         </span>
       </div>
     </Modal>

@@ -1,8 +1,8 @@
-import type { SVGProps } from "react";
+import type { ReactNode, SVGProps } from "react";
 
 type IconProps = SVGProps<SVGSVGElement>;
 
-function Base({ children, ...props }: IconProps & { children: React.ReactNode }) {
+function Base({ children, ...props }: IconProps & { children: ReactNode }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -256,17 +256,6 @@ export function IconFilter(props: IconProps) {
   return (
     <Base {...props}>
       <path d="M4 6.5h16M7 12h10M10.5 17.5h3" />
-    </Base>
-  );
-}
-
-export function IconGrid(props: IconProps) {
-  return (
-    <Base {...props}>
-      <rect x="3.5" y="3.5" width="7" height="7" rx="2.2" />
-      <rect x="13.5" y="3.5" width="7" height="7" rx="2.2" />
-      <rect x="3.5" y="13.5" width="7" height="7" rx="2.2" />
-      <rect x="13.5" y="13.5" width="7" height="7" rx="2.2" />
     </Base>
   );
 }

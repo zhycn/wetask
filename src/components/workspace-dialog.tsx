@@ -1,11 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { allTasks } from "@/data";
-import type { MicroTask } from "@/data/types";
+import { useEffect, useRef, useState } from "react";
 import { useWorkspaces } from "@/hooks/use-workspaces";
-import { computeStats, loadProgress } from "@/lib/progress";
-import { MAX_WORKSPACES, WORKSPACE_EMOJIS, progressKeyFor, type Workspace } from "@/lib/workspaces";
+import { MAX_WORKSPACES, WORKSPACE_EMOJIS, type Workspace } from "@/lib/workspaces";
 import { cn } from "@/lib/utils";
 import { Modal } from "./modal";
 import { IconCheck, IconClose, IconPencil, IconPlus, IconTrash, IconUsers } from "./icons";
@@ -13,15 +10,10 @@ import { IconCheck, IconClose, IconPencil, IconPlus, IconTrash, IconUsers } from
 type Props = {
   open: boolean;
   onClose: () => void;
-  today: string;
   onToast: (message: string) => void;
 };
 
-type Summary = { done: number; streak: number };
-
-const TASK_META = allTasks as (MicroTask & { listId: string })[];
-
-export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
+export function WorkspaceDialog({ open, onClose, onToast }: Props) {
   const spaces = useWorkspaces();
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
@@ -30,22 +22,23 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
   const [editName, setEditName] = useState("");
   const [editEmoji, setEditEmoji] = useState(WORKSPACE_EMOJIS[0] ?? "🌱");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const nameInputRef = useRef<HTMLInputElement>(null);
 
-  const summaries = useMemo(() => {
-    if (!open || !today) return {} as Record<string, Summary>;
-    const result: Record<string, Summary> = {};
-    for (const workspace of spaces.list) {
-      const stats = computeStats(loadProgress(progressKeyFor(workspace.id)), TASK_META, today);
-      result[workspace.id] = { done: stats.todayDone, streak: stats.currentStreak };
-    }
-    return result;
-  }, [open, spaces.list, today]);
+  useEffect(() => {
+    if (!open || (!creating && editingId === null)) return;
+    nameInputRef.current?.focus();
+  }, [open, creating, editingId]);
 
   const resetForms = () => {
     setCreating(false);
     setNewName("");
     setEditingId(null);
     setConfirmDelete(false);
+  };
+
+  const closeDialog = () => {
+    resetForms();
+    onClose();
   };
 
   const startEdit = (workspace: Workspace) => {
@@ -90,12 +83,12 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
     const target = spaces.list.find((item) => item.id === editingId);
     const ok = spaces.deleteWorkspace(editingId);
     resetForms();
-    if (ok) onToast(`已删除「${target?.name ?? "空间"}」的打卡记录`);
+    if (ok) onToast(`已删除空间「${target?.name ?? "当前空间"}」`);
   };
 
   return (
-    <Modal open={open} onClose={onClose} labelledBy="ws-title" className="sm:max-w-[440px]">
-      <header className="flex items-start justify-between gap-3 border-b border-line px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4">
+    <Modal open={open} onClose={closeDialog} labelledBy="ws-title" className="sm:max-w-[440px]">
+      <header className="flex shrink-0 items-start justify-between gap-3 border-b border-line px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4">
         <div>
           <h2
             id="ws-title"
@@ -105,12 +98,12 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
             打卡空间
           </h2>
           <p className="mt-1 text-[11.5px] leading-relaxed text-ink-faint">
-            同一台设备上，每个人的打卡记录彼此独立。切换空间不会互相影响。
+            在同一个浏览器里，每个人的打卡记录彼此独立。切换空间不会互相影响。
           </p>
         </div>
         <button
           type="button"
-          onClick={onClose}
+          onClick={closeDialog}
           aria-label="关闭空间管理"
           className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-faint transition hover:bg-sunken hover:text-ink"
         >
@@ -122,7 +115,6 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
         <ul className="space-y-2">
           {spaces.list.map((workspace) => {
             const isActive = workspace.id === spaces.activeId;
-            const summary = summaries[workspace.id];
 
             if (editingId === workspace.id) {
               return (
@@ -133,11 +125,16 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
                   <p className="text-[12px] font-semibold">编辑「{workspace.name}」</p>
                   <EmojiPicker value={editEmoji} onChange={setEditEmoji} />
                   <input
+                    ref={nameInputRef}
                     value={editName}
                     onChange={(event) => setEditName(event.target.value)}
                     onKeyDown={(event) => {
+                      if (event.nativeEvent.isComposing) return;
                       if (event.key === "Enter") handleSaveEdit();
-                      if (event.key === "Escape") resetForms();
+                      if (event.key === "Escape") {
+                        event.stopPropagation();
+                        resetForms();
+                      }
                     }}
                     maxLength={12}
                     aria-label="空间名字"
@@ -163,7 +160,7 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
                       <button
                         type="button"
                         onClick={() => setConfirmDelete(true)}
-                        className="ml-auto inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[12px] text-ink-faint transition hover:text-red-500"
+                        className="ml-auto inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[12px] text-ink-faint transition hover:text-red-600 dark:hover:text-red-400"
                       >
                         <IconTrash className="h-3.5 w-3.5" />
                         删除
@@ -173,13 +170,13 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
                   {confirmDelete && (
                     <div className="mt-2 rounded-xl border border-red-500/25 bg-red-500/5 p-2.5">
                       <p className="text-[11.5px] leading-snug text-ink-soft">
-                        删除后，这个空间的所有打卡记录都无法恢复。
+                        删除后，空间「{workspace.name}」及其所有打卡记录都无法恢复。
                       </p>
                       <div className="mt-2 flex gap-2">
                         <button
                           type="button"
                           onClick={handleDelete}
-                          className="h-8 rounded-full bg-red-500 px-3 text-[11.5px] font-semibold text-white"
+                          className="h-8 rounded-full bg-red-600 px-3 text-[11.5px] font-semibold text-white"
                         >
                           确认删除
                         </button>
@@ -223,14 +220,11 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
                       <span className="flex items-center gap-1.5">
                         <span className="truncate text-[13px] font-semibold">{workspace.name}</span>
                         {isActive && (
-                          <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-brand px-1.5 py-0.5 text-[9.5px] font-medium text-brand-ink">
+                          <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-brand-solid px-1.5 py-0.5 text-[9.5px] font-medium text-brand-ink">
                             <IconCheck className="h-2.5 w-2.5" />
                             当前
                           </span>
                         )}
-                      </span>
-                      <span className="mt-0.5 block text-[11px] text-ink-faint">
-                        今日 {summary?.done ?? 0} 项 · 连续 {summary?.streak ?? 0} 天
                       </span>
                     </span>
                   </button>
@@ -253,11 +247,16 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
             <p className="text-[12px] font-semibold">新建空间</p>
             <EmojiPicker value={newEmoji} onChange={setNewEmoji} />
             <input
+              ref={nameInputRef}
               value={newName}
               onChange={(event) => setNewName(event.target.value)}
               onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing) return;
                 if (event.key === "Enter") handleCreate();
-                if (event.key === "Escape") setCreating(false);
+                if (event.key === "Escape") {
+                  event.stopPropagation();
+                  setCreating(false);
+                }
               }}
               maxLength={12}
               placeholder="给这个空间起个名字，比如「小明」"
@@ -269,7 +268,7 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
                 type="button"
                 onClick={handleCreate}
                 disabled={!newName.trim()}
-                className="h-8 rounded-full bg-brand px-3.5 text-[12px] font-semibold text-brand-ink disabled:opacity-50"
+                className="h-8 rounded-full bg-brand-solid px-3.5 text-[12px] font-semibold text-brand-ink disabled:opacity-50"
               >
                 创建并切换
               </button>
@@ -298,14 +297,14 @@ export function WorkspaceDialog({ open, onClose, today, onToast }: Props) {
         )}
 
         <p className="mt-3 text-center text-[11px] leading-relaxed text-ink-faint">
-          数据只保存在这台设备的浏览器里，可以用来区分家里的每个人。
+          数据只保存在当前浏览器里，可以用来区分家里的每个人。
         </p>
       </div>
 
-      <footer className="border-t border-line px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <footer className="shrink-0 border-t border-line px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <button
           type="button"
-          onClick={onClose}
+          onClick={closeDialog}
           className="h-10 w-full rounded-full border border-line bg-raised text-[13px] font-medium text-ink transition hover:border-line-strong"
         >
           完成
