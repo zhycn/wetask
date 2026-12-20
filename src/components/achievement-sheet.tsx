@@ -2,9 +2,11 @@
 
 import { useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import type { TaskList } from "@/data/types";
+import { BUILTIN_LIST_IDS, type IndexedTask } from "@/data";
 import { parseProgress, type ProgressState, type Stats } from "@/lib/progress";
 import { buildShareText, renderShareCard } from "@/lib/share-card";
 import { formatDateLabel } from "@/lib/date";
+import { parseLocalTasks, type LocalTaskState } from "@/lib/local-tasks";
 import { cn } from "@/lib/utils";
 import { Modal } from "./modal";
 import { SharePreview } from "./share-preview";
@@ -25,9 +27,13 @@ type Props = {
   open: boolean;
   stats: Stats;
   lists: TaskList[];
+  taskIndex: Record<string, IndexedTask>;
+  totalTaskCount: number;
+  localTasks: LocalTaskState;
   progress: ProgressState;
   workspaceName?: string | undefined;
   onImport: (incoming: ProgressState) => void;
+  onImportLocalTasks: (raw: unknown, incomingProgress: ProgressState) => boolean;
   onClose: () => void;
   onReset: () => void;
   onPick: () => void;
@@ -42,9 +48,13 @@ export function AchievementSheet({
   open,
   stats,
   lists,
+  taskIndex,
+  totalTaskCount,
+  localTasks,
   progress,
   workspaceName,
   onImport,
+  onImportLocalTasks,
   onClose,
   onReset,
   onPick,
@@ -73,18 +83,14 @@ export function AchievementSheet({
   );
 
   const completedTasks = useMemo(() => {
-    const meta = new Map(
-      lists.flatMap((list) => list.tasks.map((task) => [task.id, { task, list }] as const)),
-    );
     return Object.entries(stats.byTask)
       .flatMap(([taskId, count]) => {
-        const entry = meta.get(taskId);
-        return entry ? [{ ...entry, count }] : [];
+        const task = taskIndex[taskId];
+        return task ? [{ task, list: { name: task.listName, color: task.color }, count }] : [];
       })
       .sort((a, b) => b.count - a.count);
-  }, [lists, stats.byTask]);
+  }, [taskIndex, stats.byTask]);
 
-  const totalTaskCount = lists.reduce((sum, list) => sum + list.tasks.length, 0);
   const maxDay = Math.max(1, ...stats.last7.map((day) => day.count));
   const maxList = Math.max(1, ...ranked.map((entry) => entry.count));
   const maxMonth = Math.max(1, ...stats.last30.map((day) => day.count));
@@ -108,10 +114,11 @@ export function AchievementSheet({
   const handleExport = () => {
     const payload = {
       app: "WeTask",
-      version: 1,
+      version: 2,
       workspace: workspaceName ?? "我的打卡",
       exportedAt: new Date().toISOString(),
       days: progress.days,
+      localTasks,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -131,18 +138,39 @@ export function AchievementSheet({
     if (!file) return;
     try {
       const text = await file.text();
-      const parsed = parseProgress(JSON.parse(text));
+      const raw: unknown = JSON.parse(text);
+      const parsed = parseProgress(raw);
       if (!parsed) {
         onToast("备份文件格式不对，没有导入");
         return;
       }
       const days = Object.keys(parsed.days).length;
-      if (days === 0) {
+      const localRaw =
+        raw && typeof raw === "object" && "localTasks" in raw
+          ? (raw as { localTasks: unknown }).localTasks
+          : null;
+      const parsedLocal = localRaw === null ? null : parseLocalTasks(localRaw);
+      const hasLocal = Boolean(
+        parsedLocal &&
+        (parsedLocal.custom.length > 0 ||
+          parsedLocal.temporary.tasks.length > 0 ||
+          parsedLocal.archive.length > 0),
+      );
+      if (days === 0 && !hasLocal) {
         onToast("这个备份里没有打卡记录");
         return;
       }
-      onImport(parsed);
-      onToast(`已合并 ${days} 天的打卡记录`);
+      if (days > 0) onImport(parsed);
+      const localImported = hasLocal ? onImportLocalTasks(localRaw, parsed) : false;
+      if (days > 0 && hasLocal) {
+        onToast(
+          localImported
+            ? `已合并 ${days} 天的打卡记录与本地任务`
+            : `已合并 ${days} 天的打卡记录，但本地任务保存失败`,
+        );
+      } else if (hasLocal) {
+        onToast(localImported ? "已导入本地任务" : "本地任务导入失败，请检查浏览器存储空间");
+      } else onToast(`已合并 ${days} 天的打卡记录`);
     } catch {
       onToast("读取文件失败，请确认是 WeTask 导出的 JSON");
     }
@@ -393,7 +421,7 @@ export function AchievementSheet({
 
               {/* 领域分布 */}
               <section className="mt-6">
-                <h3 className="text-[13px] font-semibold">各领域完成</h3>
+                <h3 className="text-[13px] font-semibold">完成分布</h3>
                 <div className="mt-3 space-y-2.5">
                   {ranked.map(({ list, count }) => (
                     <div key={list.id} className="flex items-center gap-3">
@@ -669,6 +697,6 @@ const BADGES = [
     id: "allround",
     label: "全面发展",
     desc: "4 个领域",
-    test: (s: Stats) => Object.values(s.byList).filter((n) => n > 0).length >= 4,
+    test: (s: Stats) => BUILTIN_LIST_IDS.filter((id) => (s.byList[id] ?? 0) > 0).length >= 4,
   },
 ];

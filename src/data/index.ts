@@ -10,6 +10,7 @@ import type { MicroTask, TaskList } from "./types";
  * 任务池汇总。新增或调整内容时，同步更新 tests/data.test.ts 和 README 中的领域、任务数量与 id 约定。
  */
 export const taskLists: TaskList[] = [study, fitness, life, focus, create, family];
+export const BUILTIN_LIST_IDS = taskLists.map((list) => list.id);
 
 export type IndexedTask = MicroTask & {
   listId: string;

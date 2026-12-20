@@ -8,6 +8,8 @@ type VisibleList = {
   tasks: MicroTask[];
   total: number;
   doneInList: number;
+  localKind?: "custom" | "temp" | undefined;
+  localActiveCount?: number | undefined;
 };
 
 type Props = {
@@ -19,6 +21,7 @@ type Props = {
   onResetFilters: () => void;
   hiddenCount: number;
   onManageHidden: () => void;
+  onManageLocal: (kind: "custom" | "temp") => void;
 };
 
 export function ListBoard({
@@ -30,6 +33,7 @@ export function ListBoard({
   onResetFilters,
   hiddenCount,
   onManageHidden,
+  onManageLocal,
 }: Props) {
   return (
     <section aria-label="微任务清单" className="mt-8">
@@ -88,19 +92,24 @@ export function ListBoard({
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {visibleLists.map(({ list, tasks, total, doneInList }, index) => (
-            <ListCard
-              key={list.id}
-              list={list}
-              tasks={tasks}
-              doneToday={doneToday}
-              doneInList={doneInList}
-              totalCount={total}
-              index={index}
-              onToggle={onToggle}
-              onPickFromList={onPickFromList}
-            />
-          ))}
+          {visibleLists.map(
+            ({ list, tasks, total, doneInList, localKind, localActiveCount }, index) => (
+              <ListCard
+                key={list.id}
+                list={list}
+                tasks={tasks}
+                doneToday={doneToday}
+                doneInList={doneInList}
+                totalCount={total}
+                index={index}
+                onToggle={onToggle}
+                onPickFromList={onPickFromList}
+                localKind={localKind}
+                localActiveCount={localActiveCount}
+                onManage={localKind ? () => onManageLocal(localKind) : undefined}
+              />
+            ),
+          )}
         </div>
       )}
     </section>

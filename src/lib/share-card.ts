@@ -214,11 +214,11 @@ export async function renderShareCard(
   // 领域分布
   ctx.fillStyle = INK_SOFT;
   font(ctx, 26, 600);
-  ctx.fillText("各领域完成", PAD, 872);
+  ctx.fillText("完成分布", PAD, 872);
 
   const maxList = Math.max(1, ...lists.map((list) => stats.byList[list.id] ?? 0));
   const rowY = 908;
-  const rowH = 62;
+  const rowH = lists.length > 6 ? Math.floor(352 / (lists.length - 1)) : 62;
   const barX = PAD + 168;
   const barW = W - PAD - 96 - barX;
 
@@ -257,7 +257,7 @@ export async function renderShareCard(
   ctx.fillStyle = INK_SOFT;
   font(ctx, 25, 500);
   ctx.fillText(
-    `近 7 天完成 ${stats.weekCheckins} 项 · 点亮 ${litDomains}/${lists.length} 个领域`,
+    `近 7 天完成 ${stats.weekCheckins} 项 · 点亮 ${litDomains}/${lists.length} 个分类`,
     PAD,
     1300,
   );

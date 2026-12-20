@@ -9,6 +9,7 @@
  */
 
 import { hiddenKeyFor } from "./hidden";
+import { localTasksKeyFor } from "./local-tasks";
 
 export type Workspace = {
   id: string;
@@ -157,6 +158,7 @@ export function removeWorkspace(id: string): void {
   try {
     window.localStorage.removeItem(progressKeyFor(id));
     window.localStorage.removeItem(hiddenKeyFor(id));
+    window.localStorage.removeItem(localTasksKeyFor(id));
   } catch {
     /* ignore */
   }
