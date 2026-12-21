@@ -3,8 +3,12 @@ import test from "node:test";
 import { cn, formatMinutes, withAlpha } from "@/lib/utils";
 
 test("cn 展平嵌套数组并忽略空值", () => {
-  assert.equal(cn("a", ["b", ["c"]], null, undefined, false, 0, "", "d"), "a b c 0 d");
+  assert.equal(cn("a", ["b", ["c"]], null, undefined, false, 0, "", "d"), "a b c d");
   assert.equal(cn(), "");
+});
+
+test("cn 合并冲突的 Tailwind 工具类，后者生效", () => {
+  assert.equal(cn("px-2 text-sm", "px-4 text-base"), "px-4 text-base");
 });
 
 test("withAlpha 支持 3 位与 6 位十六进制颜色", () => {

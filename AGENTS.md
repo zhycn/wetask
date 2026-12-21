@@ -14,12 +14,12 @@ WeTask：67 个 3–25 分钟微任务的打卡站，纯前端。Next.js 16（Ap
 
 ## 分层规则
 
-| 层             | 位置                                | 策略                                        |
-| -------------- | ----------------------------------- | ------------------------------------------- |
-| 微任务清单     | `src/data/*.ts`（一个领域一个文件） | 内容改动，直接改；`id` 用领域前缀且全局唯一 |
-| 界面与交互     | `src/components/`、`src/hooks/`     | 谨慎改；`"use client"` 边界不要随意挪       |
-| 站点地址与部署 | `next.config.ts`、`src/lib/site.ts` | 改动前先读完本节                            |
-| 构建产物       | `out/`、`next-env.d.ts`             | 不提交，已在 `.gitignore`                   |
+| 层             | 位置                                | 策略                                                                           |
+| -------------- | ----------------------------------- | ------------------------------------------------------------------------------ |
+| 微任务清单     | `src/data/*.ts`（一个领域一个文件） | 内容改动，直接改；`id` 用领域前缀且全局唯一                                    |
+| 界面与交互     | `src/components/`、`src/hooks/`     | 谨慎改；`"use client"` 边界不要随意挪；`src/components/ui/` 是 shadcn 生成源码 |
+| 站点地址与部署 | `next.config.ts`、`src/lib/site.ts` | 改动前先读完本节                                                               |
+| 构建产物       | `out/`、`next-env.d.ts`             | 不提交，已在 `.gitignore`                                                      |
 
 ## 硬性规则
 
@@ -30,7 +30,9 @@ WeTask：67 个 3–25 分钟微任务的打卡站，纯前端。Next.js 16（Ap
 - 元数据路由（`manifest` / `robots` / `sitemap` / 图标 / 分享图）必须带 `export const dynamic = "force-static"`，否则 `output: "export"` 构建直接失败。
 - 不要重新引入 `cacheComponents`：它与 `output: "export"` 不兼容（构建报 `PPR cannot be enabled in export mode`）。
 - 打卡数据结构只保留一份真相（`days: { "YYYY-MM-DD": taskId[] }`），统计一律由 `src/lib/progress.ts` 推导，不新增冗余状态。
-- 新增第三方依赖前先说明理由：本站除 Next.js / React 外刻意保持零额外运行时依赖，多一个包就多一条供应链风险。
+- 新增第三方依赖前先说明理由，运行时依赖保持最小。阶段 0 已引入 shadcn/ui 所需的
+  `@base-ui/react`、`class-variance-authority`、`cn`（见 `docs/shadcn-phase-0.md`）；
+  不要用 `shadcn add --all`，新组件按实际场景逐个引入并记录构建体积变化。
 
 ## 常用命令
 

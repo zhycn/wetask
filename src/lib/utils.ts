@@ -1,16 +1,4 @@
-export type ClassValue = string | number | null | undefined | false | ClassValue[];
-
-/** 极简 class 合并，避免额外依赖。 */
-export function cn(...values: ClassValue[]): string {
-  const out: string[] = [];
-  const walk = (value: ClassValue) => {
-    if (!value && value !== 0) return;
-    if (Array.isArray(value)) value.forEach(walk);
-    else out.push(String(value));
-  };
-  values.forEach(walk);
-  return out.join(" ");
-}
+export { cn } from "cn";
 
 /** #RRGGBB -> rgba(r,g,b,alpha) */
 export function withAlpha(hex: string, alpha: number): string {

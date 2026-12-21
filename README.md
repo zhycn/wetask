@@ -71,7 +71,9 @@
 
 - **Next.js 16.5**（App Router + Turbopack，静态导出到 `out/`）
 - **React 19.3** + **TypeScript 6**（7.x 暂不可用，见下）
-- **Tailwind CSS v4.3**（`@theme` 设计令牌，无组件库）
+- **Tailwind CSS v4.3**（`@theme` 设计令牌）
+- **shadcn/ui（Base UI）**：已接入 `Button`、`InputGroup` 基础层，样式沿用本站设计令牌；
+  阶段 0 记录见 [docs/shadcn-phase-0.md](docs/shadcn-phase-0.md)
 - 纯前端：任务数据随站点发布，打卡记录存在 `localStorage`
 - 分享图：原生 Canvas 手绘，不依赖 html2canvas 等第三方库
 
@@ -208,6 +210,7 @@ export const study: TaskList = {
 src/
 ├── app/                     # 路由、元数据、OG 图、图标、sitemap/robots
 ├── components/              # 页面组件（首页、清单卡、抽任务、成就、分享）
+│   └── ui/                  # shadcn/ui 源码组件（阶段 0：Button、InputGroup）
 ├── data/                    # 微任务清单（一个领域一个文件）与学习资源数据
 ├── hooks/                   # 打卡状态、主题、持久化
 └── lib/                     # 日期、统计、分享图、工具函数
