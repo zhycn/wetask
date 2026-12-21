@@ -3,7 +3,7 @@
 import type { CSSProperties } from "react";
 import type { MicroTask, TaskList } from "@/data/types";
 import { cn, withAlpha } from "@/lib/utils";
-import { IconCheck, IconDice } from "./icons";
+import { IconCheck, IconDice, IconPencil } from "./icons";
 
 type Props = {
   list: TaskList;
@@ -14,6 +14,9 @@ type Props = {
   index: number;
   onToggle: (taskId: string) => void;
   onPickFromList: (listId: string) => void;
+  localKind?: "custom" | "temp" | undefined;
+  localActiveCount?: number | undefined;
+  onManage?: (() => void) | undefined;
 };
 
 export function ListCard({
@@ -25,6 +28,9 @@ export function ListCard({
   index,
   onToggle,
   onPickFromList,
+  localKind,
+  localActiveCount = 0,
+  onManage,
 }: Props) {
   const total = totalCount;
   const ratio = total === 0 ? 0 : doneInList / total;
@@ -57,15 +63,19 @@ export function ListCard({
           </div>
           <p className="mt-0.5 truncate text-[12px] text-ink-faint">{list.blurb}</p>
         </div>
-        <button
-          type="button"
-          onClick={() => onPickFromList(list.id)}
-          aria-label={`从「${list.name}」随机抽一个微任务`}
-          title="从这个清单随机抽一个"
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-faint transition hover:bg-sunken hover:text-ink"
-        >
-          <IconDice className="h-4 w-4" />
-        </button>
+        {tasks.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => onPickFromList(list.id)}
+            aria-label={`从「${list.name}」随机抽一个微任务`}
+            title="从这个清单随机抽一个"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-faint transition hover:bg-sunken hover:text-ink"
+          >
+            <IconDice className="h-4 w-4" />
+          </button>
+        ) : (
+          <span aria-hidden="true" className="h-8 w-8 shrink-0" />
+        )}
       </header>
 
       <div className="mt-3 h-1 overflow-hidden rounded-full bg-sunken" aria-hidden="true">
@@ -79,9 +89,32 @@ export function ListCard({
       </div>
 
       {tasks.length === 0 ? (
-        <p className="mt-5 mb-1 rounded-2xl border border-dashed border-line px-3 py-6 text-center text-[12px] text-ink-faint">
-          这个筛选下没有符合的微任务
-        </p>
+        localKind && onManage ? (
+          <div className="mt-5 mb-1 rounded-2xl border border-dashed border-line px-3 py-6 text-center">
+            <p className="text-[12px] leading-relaxed text-ink-faint">
+              {localActiveCount === 0
+                ? localKind === "custom"
+                  ? "还没有自定义任务，把想长期做的小事收进来。"
+                  : "今天还没有临时任务，记下只属于今天的事项。"
+                : "没有可显示的任务，可能被筛选或屏蔽了。"}
+            </p>
+            <button
+              type="button"
+              onClick={onManage}
+              className="mt-3 inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-ink px-3.5 text-[12px] font-semibold text-paper transition hover:opacity-85"
+            >
+              {localActiveCount === 0
+                ? localKind === "custom"
+                  ? "添加自定义任务"
+                  : "添加今日临时任务"
+                : "管理任务"}
+            </button>
+          </div>
+        ) : (
+          <p className="mt-5 mb-1 rounded-2xl border border-dashed border-line px-3 py-6 text-center text-[12px] text-ink-faint">
+            这个筛选下没有符合的微任务
+          </p>
+        )
       ) : (
         <ul className="mt-3 -mx-1 space-y-0.5">
           {tasks.map((task) => {
@@ -143,6 +176,17 @@ export function ListCard({
         <p className="mt-3 text-center text-[11px] font-medium text-ink-faint">
           这个清单今天全部完成 🎉
         </p>
+      )}
+
+      {localKind && onManage && tasks.length > 0 && (
+        <button
+          type="button"
+          onClick={onManage}
+          className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-line-strong py-2.5 text-[12px] font-medium text-ink-soft transition hover:border-brand/40 hover:text-ink"
+        >
+          <IconPencil className="h-3.5 w-3.5" />
+          {localKind === "custom" ? "管理自定义任务" : "管理今日临时任务"}
+        </button>
       )}
     </section>
   );

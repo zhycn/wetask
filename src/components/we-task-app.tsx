@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { taskIndex, taskLists } from "@/data";
+import { taskLists } from "@/data";
 import type { MicroTask, TaskList } from "@/data/types";
 import { AchievementSheet } from "./achievement-sheet";
 import { EMPTY_FILTERS, FilterBar, type Filters } from "./filter-bar";
@@ -10,6 +10,7 @@ import { HiddenDialog } from "./hidden-dialog";
 import { Hero } from "./hero";
 import { IconDice, IconTrophy } from "./icons";
 import { ListBoard } from "./list-board";
+import { LocalTaskDialog } from "./local-task-dialog";
 import { hasOpenModal } from "./modal";
 import { SiteHeader } from "./site-header";
 import { SiteFooter } from "./site-footer";
@@ -18,6 +19,7 @@ import { TodayStrip } from "./today-strip";
 import { WorkspaceDialog } from "./workspace-dialog";
 import { Toaster, type ToastPayload } from "./toast";
 import { useHidden } from "@/hooks/use-hidden";
+import { useLocalTasks } from "@/hooks/use-local-tasks";
 import { useProgress } from "@/hooks/use-progress";
 import { useStoredState } from "@/hooks/use-stored-state";
 import { useWorkspaces } from "@/hooks/use-workspaces";
@@ -25,6 +27,9 @@ import { useTheme } from "@/hooks/use-theme";
 import { isTaskHidden } from "@/lib/hidden-store";
 import { DAILY_MAX_COUNT, DAILY_RANK_STEP, getDailyRankState } from "@/lib/ranks";
 import { formatDateLabel, greeting } from "@/lib/date";
+import { computeStats, emptyStats } from "@/lib/progress";
+import { hasTaskCompletion, type LocalTaskKind } from "@/lib/local-tasks";
+import { mergeLocalTasksFromBackup } from "@/lib/local-tasks-store";
 
 type Pick = { task: MicroTask; list: TaskList } | null;
 
@@ -44,7 +49,14 @@ function completionMessage(count: number): string {
 }
 
 export function WeTaskApp() {
-  const { state, stats, doneToday, toggle, reset, importProgress } = useProgress();
+  const progress = useProgress();
+  const { state, today, doneToday, toggle, reset, importProgress } = progress;
+  const local = useLocalTasks(today);
+  const { taskIndex, clearArchive } = local;
+  const stats = useMemo(
+    () => (today ? computeStats(state, local.catalogTasks, today) : emptyStats()),
+    [state, today, local.catalogTasks],
+  );
   const { theme, toggle: toggleTheme } = useTheme();
   const spaces = useWorkspaces();
   const hidden = useHidden();
@@ -57,6 +69,7 @@ export function WeTaskApp() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [workspacesOpen, setWorkspacesOpen] = useState(false);
   const [hiddenOpen, setHiddenOpen] = useState(false);
+  const [localDialog, setLocalDialog] = useState<LocalTaskKind | null>(null);
   const [toast, setToast] = useState<ToastPayload | null>(null);
 
   const toastTimer = useRef<number | null>(null);
@@ -84,16 +97,33 @@ export function WeTaskApp() {
     };
   }, [toast]);
 
+  useEffect(() => {
+    if (filters.category === "all") return;
+    if (local.filterLists.some((list) => list.id === filters.category)) return;
+    setFilters({ ...filters, category: "all" });
+  }, [filters, local.filterLists, setFilters]);
+
   const visibleLists = useMemo(() => {
     const query = filters.query.trim().toLowerCase();
-    return taskLists
+    return local.activeLists
       .filter((list) => filters.category === "all" || filters.category === list.id)
       .map((list) => {
         const pool = list.tasks.filter((task) => !hidden.set.has(task.id));
+        const localKind: "custom" | "temp" | undefined =
+          list.id === "custom" || list.id === "temp" ? list.id : undefined;
+        const keepEmpty =
+          localKind !== undefined &&
+          filters.category === "all" &&
+          query === "" &&
+          filters.maxMin === null &&
+          !filters.hideDone;
         return {
           list,
           total: pool.length,
           doneInList: pool.filter((task) => doneToday.has(task.id)).length,
+          localKind,
+          localActiveCount: localKind ? list.tasks.length : undefined,
+          keepEmpty,
           tasks: pool.filter((task) => {
             if (filters.hideDone && doneToday.has(task.id)) return false;
             if (filters.maxMin !== null && task.estMin > filters.maxMin) return false;
@@ -106,18 +136,21 @@ export function WeTaskApp() {
           }),
         };
       })
-      .filter((entry) => entry.total > 0 && entry.tasks.length > 0);
-  }, [filters, doneToday, hidden.set]);
+      .filter((entry) => entry.tasks.length > 0 || entry.keepEmpty);
+  }, [filters, doneToday, hidden.set, local.activeLists]);
 
-  const totalPool = useMemo(() => taskLists.reduce((sum, list) => sum + list.tasks.length, 0), []);
+  const totalPool = useMemo(
+    () => local.activeLists.reduce((sum, list) => sum + list.tasks.length, 0),
+    [local.activeLists],
+  );
 
   const availableTotal = useMemo(
     () =>
-      taskLists.reduce(
+      local.activeLists.reduce(
         (sum, list) => sum + list.tasks.filter((task) => !hidden.set.has(task.id)).length,
         0,
       ),
-    [hidden.set],
+    [hidden.set, local.activeLists],
   );
 
   const hiddenCount = totalPool - availableTotal;
@@ -127,7 +160,7 @@ export function WeTaskApp() {
     return (state.days[stats.today] ?? [])
       .map((id) => taskIndex[id])
       .filter((task): task is (typeof taskIndex)[string] => Boolean(task));
-  }, [state.days, stats.today]);
+  }, [state.days, stats.today, taskIndex]);
 
   const visibleCount = useMemo(
     () => visibleLists.reduce((sum, entry) => sum + entry.tasks.length, 0),
@@ -137,7 +170,7 @@ export function WeTaskApp() {
   const buildPool = useCallback(
     (category: string | null) => {
       const target = category ?? filters.category;
-      return taskLists
+      return local.activeLists
         .filter((list) => target === "all" || list.id === target)
         .flatMap((list) =>
           list.tasks
@@ -146,7 +179,7 @@ export function WeTaskApp() {
             .map((task) => ({ task, list })),
         );
     },
-    [filters.category, filters.maxMin],
+    [filters.category, filters.maxMin, local.activeLists],
   );
 
   const draw = useCallback(
@@ -251,8 +284,9 @@ export function WeTaskApp() {
 
   const handleReset = useCallback(() => {
     reset();
+    clearArchive();
     notify("当前空间的打卡记录已清空");
-  }, [notify, reset]);
+  }, [clearArchive, notify, reset]);
 
   const handleBrowseTasks = useCallback(() => {
     setPickerOpen(false);
@@ -265,11 +299,29 @@ export function WeTaskApp() {
     });
   }, []);
 
+  const completedLocalIds = useMemo(() => {
+    const active = [
+      ...local.state.custom,
+      ...(local.state.temporary.date === today ? local.state.temporary.tasks : []),
+    ];
+    return new Set(
+      active.filter((task) => hasTaskCompletion(state, task.id)).map((task) => task.id),
+    );
+  }, [local.state, state, today]);
+  const dialogTasks =
+    localDialog === "custom"
+      ? local.state.custom
+      : localDialog === "temp"
+        ? local.state.temporary.date === today
+          ? local.state.temporary.tasks
+          : []
+        : [];
+
   const scopeLabel = pickerCategory
-    ? (taskLists.find((list) => list.id === pickerCategory)?.name ?? "全部领域")
+    ? (local.activeLists.find((list) => list.id === pickerCategory)?.name ?? "全部领域")
     : filters.category === "all"
       ? "全部领域"
-      : (taskLists.find((list) => list.id === filters.category)?.name ?? "全部领域");
+      : (local.activeLists.find((list) => list.id === filters.category)?.name ?? "全部领域");
   const pickerPool = pick ? pick.list.tasks.filter((task) => !hidden.set.has(task.id)) : [];
 
   return (
@@ -312,7 +364,7 @@ export function WeTaskApp() {
         />
 
         <FilterBar
-          lists={taskLists}
+          lists={local.filterLists}
           hiddenIds={hidden.set}
           filters={filters}
           visibleCount={visibleCount}
@@ -336,6 +388,7 @@ export function WeTaskApp() {
           onResetFilters={() => setFilters(EMPTY_FILTERS)}
           hiddenCount={hiddenCount}
           onManageHidden={() => setHiddenOpen(true)}
+          onManageLocal={(kind) => setLocalDialog(kind)}
         />
       </main>
 
@@ -393,7 +446,7 @@ export function WeTaskApp() {
 
       <HiddenDialog
         open={hiddenOpen}
-        lists={taskLists}
+        lists={local.activeLists}
         hiddenIds={hidden.ids}
         onClose={() => setHiddenOpen(false)}
         onUnhide={hidden.unhide}
@@ -421,15 +474,38 @@ export function WeTaskApp() {
       <AchievementSheet
         open={achievementsOpen}
         stats={stats}
-        lists={taskLists}
+        lists={local.statsLists}
+        taskIndex={local.taskIndex}
+        totalTaskCount={local.totalKnown}
+        localTasks={local.state}
         progress={state}
         workspaceName={spaces.active?.name}
         onImport={importProgress}
+        onImportLocalTasks={(raw, incomingProgress) =>
+          mergeLocalTasksFromBackup(raw, incomingProgress, stats.today)
+        }
         onClose={() => setAchievementsOpen(false)}
         onReset={handleReset}
         onPick={() => {
           setAchievementsOpen(false);
           openPicker();
+        }}
+        onToast={notify}
+      />
+
+      <LocalTaskDialog
+        key={localDialog ?? "closed"}
+        kind={localDialog}
+        tasks={dialogTasks}
+        hiddenIds={hidden.set}
+        completedIds={completedLocalIds}
+        onClose={() => setLocalDialog(null)}
+        onAdd={local.addTask}
+        onUpdate={local.updateTask}
+        onRemove={(kind, taskId) => {
+          const ok = local.removeTask(kind, taskId);
+          if (ok) hidden.unhide(taskId);
+          return ok;
         }}
         onToast={notify}
       />
