@@ -80,7 +80,7 @@ export function FilterBar({
   }, []);
 
   return (
-    <section id="pool" aria-label="筛选任务" className="mt-10 border-y border-line/70 py-3">
+    <section id="pool" aria-label="筛选任务" className="mt-10 border-y border-line py-3">
       <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
         <InputGroup className="h-10 rounded-full bg-raised sm:h-9 sm:w-auto sm:flex-1 dark:bg-raised">
           <InputGroupInput
