@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Modal } from "./modal";
 import { IconClose, IconCopy, IconDownload, IconShare } from "./icons";
 
@@ -60,14 +61,9 @@ export function SharePreview({ dataUrl, filename, onClose, onToast }: Props) {
           </h2>
           <p className="mt-0.5 text-[11.5px] text-ink-faint">1080 × 1440 · 适合发朋友圈和小红书</p>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="关闭分享图"
-          className="grid h-8 w-8 place-items-center rounded-full text-ink-faint transition hover:bg-sunken hover:text-ink"
-        >
-          <IconClose className="h-4 w-4" />
-        </button>
+        <Button variant="ghost" size="icon" onClick={onClose} aria-label="关闭分享图">
+          <IconClose />
+        </Button>
       </header>
 
       <div className="min-h-0 overflow-y-auto overscroll-contain px-5 py-4">
@@ -86,23 +82,20 @@ export function SharePreview({ dataUrl, filename, onClose, onToast }: Props) {
       </div>
 
       <footer className="flex shrink-0 gap-2.5 border-t border-line px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <button
-          type="button"
-          onClick={handleDownload}
-          className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-ink text-[13px] font-semibold text-paper transition hover:opacity-85 disabled:opacity-60"
-        >
-          <IconDownload className="h-4 w-4" />
+        <Button variant="secondary" size="lg" onClick={handleDownload} className="flex-1">
+          <IconDownload />
           保存图片
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant="outline"
+          size="lg"
           onClick={handleCopy}
           disabled={copying}
-          className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-line bg-raised text-[13px] font-medium text-ink transition hover:border-line-strong disabled:opacity-60"
+          className="flex-1"
         >
-          <IconCopy className="h-4 w-4" />
+          <IconCopy />
           {copying ? "复制中…" : "复制图片"}
-        </button>
+        </Button>
       </footer>
     </Modal>
   );

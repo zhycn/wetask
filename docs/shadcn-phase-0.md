@@ -2,6 +2,9 @@
 
 分支：`chore/shadcn-phase0` · 日期：2026-12-21
 
+> 阶段 1 已把 Button 与 InputGroup 迁入业务组件，见
+> [shadcn-phase-1.md](shadcn-phase-1.md)。
+
 ## 范围
 
 阶段 0 只建立 shadcn/ui 接入所需的基础，**不改现有页面组件和交互**。

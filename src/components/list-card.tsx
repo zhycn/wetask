@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 import type { MicroTask, TaskList } from "@/data/types";
 import { cn, withAlpha } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { IconCheck, IconDice, IconPencil } from "./icons";
 
 type Props = {
@@ -64,15 +65,15 @@ export function ListCard({
           <p className="mt-0.5 truncate text-[12px] text-ink-faint">{list.blurb}</p>
         </div>
         {tasks.length > 0 ? (
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => onPickFromList(list.id)}
             aria-label={`从「${list.name}」随机抽一个微任务`}
             title="从这个清单随机抽一个"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-faint transition hover:bg-sunken hover:text-ink"
           >
-            <IconDice className="h-4 w-4" />
-          </button>
+            <IconDice />
+          </Button>
         ) : (
           <span aria-hidden="true" className="h-8 w-8 shrink-0" />
         )}
@@ -98,17 +99,13 @@ export function ListCard({
                   : "今天还没有临时任务，记下只属于今天的事项。"
                 : "没有可显示的任务，可能被筛选或屏蔽了。"}
             </p>
-            <button
-              type="button"
-              onClick={onManage}
-              className="mt-3 inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-ink px-3.5 text-[12px] font-semibold text-paper transition hover:opacity-85"
-            >
+            <Button variant="secondary" size="sm" onClick={onManage} className="mt-3">
               {localActiveCount === 0
                 ? localKind === "custom"
                   ? "添加自定义任务"
                   : "添加今日临时任务"
                 : "管理任务"}
-            </button>
+            </Button>
           </div>
         ) : (
           <p className="mt-5 mb-1 rounded-2xl border border-dashed border-line px-3 py-6 text-center text-[12px] text-ink-faint">
@@ -179,14 +176,14 @@ export function ListCard({
       )}
 
       {localKind && onManage && tasks.length > 0 && (
-        <button
-          type="button"
+        <Button
+          variant="outline"
           onClick={onManage}
-          className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-line-strong py-2.5 text-[12px] font-medium text-ink-soft transition hover:border-brand/40 hover:text-ink"
+          className="mt-4 w-full gap-1.5 rounded-2xl border-dashed text-ink-soft hover:border-brand/40 hover:text-ink"
         >
-          <IconPencil className="h-3.5 w-3.5" />
+          <IconPencil />
           {localKind === "custom" ? "管理自定义任务" : "管理今日临时任务"}
-        </button>
+        </Button>
       )}
     </section>
   );

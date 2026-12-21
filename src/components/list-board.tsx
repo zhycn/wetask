@@ -1,6 +1,7 @@
 "use client";
 
 import type { MicroTask, TaskList } from "@/data/types";
+import { Button } from "@/components/ui/button";
 import { ListCard } from "./list-card";
 
 type VisibleList = {
@@ -46,13 +47,14 @@ export function ListBoard({
         </div>
         <div className="hidden items-center gap-3 text-[12px] text-ink-faint sm:flex">
           {hiddenCount > 0 && (
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="xs"
               onClick={onManageHidden}
-              className="inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-[11.5px] font-medium text-ink-soft transition hover:border-line-strong hover:text-ink"
+              className="h-auto px-2.5 py-1 text-[11.5px] text-ink-soft"
             >
               已屏蔽 <span className="num">{hiddenCount}</span> 项 · 管理
-            </button>
+            </Button>
           )}
           <span>
             当前显示 <span className="num font-semibold text-ink-soft">{totalVisible}</span> 项
@@ -72,21 +74,13 @@ export function ListBoard({
               : "换个关键词，或者把时长和领域筛选放宽一点。"}
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-            <button
-              type="button"
-              onClick={onResetFilters}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-raised px-4 text-[12.5px] font-medium text-ink transition hover:border-line-strong"
-            >
+            <Button variant="outline" onClick={onResetFilters}>
               重置筛选
-            </button>
+            </Button>
             {hiddenCount > 0 && (
-              <button
-                type="button"
-                onClick={onManageHidden}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-raised px-4 text-[12.5px] font-medium text-ink transition hover:border-line-strong"
-              >
+              <Button variant="outline" onClick={onManageHidden}>
                 管理已屏蔽任务（<span className="num">{hiddenCount}</span>）
-              </button>
+              </Button>
             )}
           </div>
         </div>

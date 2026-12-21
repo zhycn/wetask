@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { Button } from "@/components/ui/button";
 
 export default function Error({
   error,
@@ -22,13 +23,9 @@ export default function Error({
       <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">
         你的打卡记录还在本地，不受影响。点下面按钮重试一下，通常就好了。
       </p>
-      <button
-        type="button"
-        onClick={reset}
-        className="mt-6 inline-flex h-11 items-center rounded-full bg-brand-solid px-6 text-[14px] font-semibold text-brand-ink"
-      >
+      <Button size="lg" onClick={reset} className="mt-6 text-[14px]">
         重试
-      </button>
+      </Button>
     </main>
   );
 }

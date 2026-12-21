@@ -5,6 +5,7 @@ import { IconHelp, IconMoon, IconSun, IconTrophy } from "./icons";
 import type { Theme } from "@/hooks/use-theme";
 import type { Workspace } from "@/lib/workspaces";
 import { WorkspaceSwitcher } from "./workspace-switcher";
+import { Button } from "@/components/ui/button";
 
 type Props = {
   todayDone: number;
@@ -50,33 +51,35 @@ export function SiteHeader({
             <span className="text-ink-faint">项</span>
           </span>
 
-          <button
-            type="button"
+          <Button
+            variant="outline"
+            size="icon-lg"
             onClick={onOpenHelp}
             aria-label="查看使用说明"
-            className="hidden h-9 w-9 place-items-center rounded-full border border-line bg-raised text-ink-soft transition hover:border-line-strong hover:text-ink sm:grid"
+            className="hidden sm:inline-flex"
           >
-            <IconHelp className="h-4 w-4" />
-          </button>
+            <IconHelp />
+          </Button>
 
-          <button
-            type="button"
+          <Button
+            variant="outline"
+            size="icon-lg"
             onClick={onToggleTheme}
             aria-label={theme === "dark" ? "切换到浅色模式" : "切换到深色模式"}
-            className="grid h-9 w-9 place-items-center rounded-full border border-line bg-raised text-ink-soft transition hover:border-line-strong hover:text-ink"
           >
-            {theme === "dark" ? <IconSun className="h-4 w-4" /> : <IconMoon className="h-4 w-4" />}
-          </button>
+            {theme === "dark" ? <IconSun /> : <IconMoon />}
+          </Button>
 
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="icon-lg"
             onClick={onOpenAchievements}
             aria-label="我的成就"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-ink text-[13px] font-semibold whitespace-nowrap text-paper transition hover:opacity-85 active:scale-[0.98] sm:w-auto sm:gap-2 sm:px-4"
+            className="text-[13px] sm:w-auto sm:gap-2 sm:px-4"
           >
-            <IconTrophy className="h-4 w-4" />
+            <IconTrophy />
             <span className="hidden sm:inline">我的成就</span>
-          </button>
+          </Button>
         </div>
       </div>
     </header>

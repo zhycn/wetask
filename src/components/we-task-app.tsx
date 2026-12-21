@@ -18,6 +18,7 @@ import { TaskPicker } from "./task-picker";
 import { TodayStrip } from "./today-strip";
 import { WorkspaceDialog } from "./workspace-dialog";
 import { Toaster, type ToastPayload } from "./toast";
+import { Button } from "@/components/ui/button";
 import { useHidden } from "@/hooks/use-hidden";
 import { useLocalTasks } from "@/hooks/use-local-tasks";
 import { useProgress } from "@/hooks/use-progress";
@@ -397,22 +398,22 @@ export function WeTaskApp() {
       {/* 移动端底部快捷操作 */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/92 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl sm:hidden">
         <div className="flex gap-2.5">
-          <button
-            type="button"
+          <Button
+            size="lg"
             onClick={() => openPicker()}
-            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-brand-solid text-[14px] font-semibold text-brand-ink shadow-[0_10px_24px_-14px_rgba(226,85,43,0.9)] active:scale-[0.99]"
+            className="flex-1 text-[14px] shadow-[0_10px_24px_-14px_rgba(226,85,43,0.9)]"
           >
-            <IconDice className="h-4 w-4" />
+            <IconDice />
             随机来一个
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="outline"
+            size="icon-xl"
             onClick={() => setAchievementsOpen(true)}
             aria-label="打开我的成就"
-            className="grid h-11 w-11 place-items-center rounded-full border border-line bg-raised text-ink active:scale-[0.98]"
           >
-            <IconTrophy className="h-[18px] w-[18px]" />
-          </button>
+            <IconTrophy />
+          </Button>
         </div>
       </div>
 

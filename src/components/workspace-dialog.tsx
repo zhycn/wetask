@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useWorkspaces } from "@/hooks/use-workspaces";
 import { MAX_WORKSPACES, WORKSPACE_EMOJIS, type Workspace } from "@/lib/workspaces";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { Modal } from "./modal";
 import { IconCheck, IconClose, IconPencil, IconPlus, IconTrash, IconUsers } from "./icons";
 
@@ -101,14 +102,9 @@ export function WorkspaceDialog({ open, onClose, onToast }: Props) {
             在同一个浏览器里，每个人的打卡记录彼此独立。切换空间不会互相影响。
           </p>
         </div>
-        <button
-          type="button"
-          onClick={closeDialog}
-          aria-label="关闭空间管理"
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-faint transition hover:bg-sunken hover:text-ink"
-        >
-          <IconClose className="h-4 w-4" />
-        </button>
+        <Button variant="ghost" size="icon" onClick={closeDialog} aria-label="关闭空间管理">
+          <IconClose />
+        </Button>
       </header>
 
       <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
@@ -141,30 +137,27 @@ export function WorkspaceDialog({ open, onClose, onToast }: Props) {
                     className="mt-2 h-9 w-full rounded-xl border border-line bg-raised px-3 text-[13px] text-ink focus:border-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/15"
                   />
                   <div className="mt-2 flex items-center gap-2">
-                    <button
-                      type="button"
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       onClick={handleSaveEdit}
                       disabled={!editName.trim()}
-                      className="h-8 rounded-full bg-ink px-3.5 text-[12px] font-semibold text-paper disabled:opacity-50"
                     >
                       保存
-                    </button>
-                    <button
-                      type="button"
-                      onClick={resetForms}
-                      className="h-8 rounded-full px-3 text-[12px] text-ink-soft hover:bg-sunken"
-                    >
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={resetForms}>
                       取消
-                    </button>
+                    </Button>
                     {spaces.list.length > 1 && (
-                      <button
-                        type="button"
+                      <Button
+                        variant="destructive-ghost"
+                        size="sm"
                         onClick={() => setConfirmDelete(true)}
-                        className="ml-auto inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[12px] text-ink-faint transition hover:text-red-600 dark:hover:text-red-400"
+                        className="ml-auto"
                       >
-                        <IconTrash className="h-3.5 w-3.5" />
+                        <IconTrash />
                         删除
-                      </button>
+                      </Button>
                     )}
                   </div>
                   {confirmDelete && (
@@ -173,20 +166,12 @@ export function WorkspaceDialog({ open, onClose, onToast }: Props) {
                         删除后，空间「{workspace.name}」及其所有打卡记录都无法恢复。
                       </p>
                       <div className="mt-2 flex gap-2">
-                        <button
-                          type="button"
-                          onClick={handleDelete}
-                          className="h-8 rounded-full bg-red-600 px-3 text-[11.5px] font-semibold text-white"
-                        >
+                        <Button variant="destructive" size="sm" onClick={handleDelete}>
                           确认删除
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDelete(false)}
-                          className="h-8 rounded-full px-3 text-[11.5px] text-ink-soft hover:bg-sunken"
-                        >
+                        </Button>
+                        <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(false)}>
                           取消
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   )}
@@ -228,14 +213,14 @@ export function WorkspaceDialog({ open, onClose, onToast }: Props) {
                       </span>
                     </span>
                   </button>
-                  <button
-                    type="button"
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={() => startEdit(workspace)}
                     aria-label={`编辑${workspace.name}`}
-                    className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-faint transition hover:bg-sunken hover:text-ink"
                   >
-                    <IconPencil className="h-3.5 w-3.5" />
-                  </button>
+                    <IconPencil />
+                  </Button>
                 </div>
               </li>
             );
@@ -264,36 +249,27 @@ export function WorkspaceDialog({ open, onClose, onToast }: Props) {
               className="mt-2 h-9 w-full rounded-xl border border-line bg-raised px-3 text-[13px] text-ink placeholder:text-ink-faint focus:border-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/15"
             />
             <div className="mt-2 flex gap-2">
-              <button
-                type="button"
-                onClick={handleCreate}
-                disabled={!newName.trim()}
-                className="h-8 rounded-full bg-brand-solid px-3.5 text-[12px] font-semibold text-brand-ink disabled:opacity-50"
-              >
+              <Button size="sm" onClick={handleCreate} disabled={!newName.trim()}>
                 创建并切换
-              </button>
-              <button
-                type="button"
-                onClick={() => setCreating(false)}
-                className="h-8 rounded-full px-3 text-[12px] text-ink-soft hover:bg-sunken"
-              >
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => setCreating(false)}>
                 取消
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
-          <button
-            type="button"
+          <Button
+            variant="outline"
             onClick={() => {
               setEditingId(null);
               setCreating(true);
             }}
             disabled={spaces.list.length >= MAX_WORKSPACES}
-            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-2xl border border-dashed border-line-strong py-3 text-[12.5px] font-medium text-ink-soft transition hover:border-brand/40 hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-3 h-auto w-full gap-1.5 rounded-2xl border-dashed py-3 text-ink-soft hover:border-brand/40 hover:text-ink"
           >
-            <IconPlus className="h-4 w-4" />
+            <IconPlus />
             {spaces.list.length >= MAX_WORKSPACES ? `最多 ${MAX_WORKSPACES} 个空间` : "新建空间"}
-          </button>
+          </Button>
         )}
 
         <p className="mt-3 text-center text-[11px] leading-relaxed text-ink-faint">
@@ -302,13 +278,9 @@ export function WorkspaceDialog({ open, onClose, onToast }: Props) {
       </div>
 
       <footer className="shrink-0 border-t border-line px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <button
-          type="button"
-          onClick={closeDialog}
-          className="h-10 w-full rounded-full border border-line bg-raised text-[13px] font-medium text-ink transition hover:border-line-strong"
-        >
+        <Button variant="outline" size="md" onClick={closeDialog} className="w-full">
           完成
-        </button>
+        </Button>
       </footer>
     </Modal>
   );

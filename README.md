@@ -72,8 +72,8 @@
 - **Next.js 16.5**（App Router + Turbopack，静态导出到 `out/`）
 - **React 19.3** + **TypeScript 6**（7.x 暂不可用，见下）
 - **Tailwind CSS v4.3**（`@theme` 设计令牌）
-- **shadcn/ui（Base UI）**：已接入 `Button`、`InputGroup` 基础层，样式沿用本站设计令牌；
-  阶段 0 记录见 [docs/shadcn-phase-0.md](docs/shadcn-phase-0.md)
+- **shadcn/ui（Base UI）**：已接入 `Button`、`InputGroup` 并迁移按钮与搜索框，样式沿用
+  本站设计令牌；接入记录见 [docs/shadcn-phase-1.md](docs/shadcn-phase-1.md)
 - 纯前端：任务数据随站点发布，打卡记录存在 `localStorage`
 - 分享图：原生 Canvas 手绘，不依赖 html2canvas 等第三方库
 

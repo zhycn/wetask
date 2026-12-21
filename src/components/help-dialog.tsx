@@ -3,6 +3,7 @@
 import { useInstall } from "@/hooks/use-install";
 import { taskLists } from "@/data";
 import { DAILY_MAX_COUNT, DAILY_RANK_STEP, DAILY_RANKS } from "@/lib/ranks";
+import { Button } from "@/components/ui/button";
 import { Modal } from "./modal";
 import { IconArrowRight, IconClose, IconDice } from "./icons";
 
@@ -50,14 +51,9 @@ export function HelpDialog({ open, onClose, onStart }: Props) {
           </h2>
           <p className="mt-0.5 text-[11.5px] text-ink-faint">三步就够，不需要先做计划</p>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="关闭说明"
-          className="grid h-8 w-8 place-items-center rounded-full text-ink-faint transition hover:bg-sunken hover:text-ink"
-        >
-          <IconClose className="h-4 w-4" />
-        </button>
+        <Button variant="ghost" size="icon" onClick={onClose} aria-label="关闭说明">
+          <IconClose />
+        </Button>
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
@@ -149,22 +145,14 @@ export function HelpDialog({ open, onClose, onStart }: Props) {
       </div>
 
       <footer className="flex shrink-0 gap-2.5 border-t border-line px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <button
-          type="button"
-          onClick={onClose}
-          className="inline-flex h-11 flex-1 items-center justify-center rounded-full border border-line bg-raised text-[13px] font-medium text-ink transition hover:border-line-strong"
-        >
+        <Button variant="outline" size="lg" onClick={onClose} className="flex-1">
           知道了
-        </button>
-        <button
-          type="button"
-          onClick={onStart}
-          className="inline-flex h-11 flex-[1.3] items-center justify-center gap-2 rounded-full bg-brand-solid text-[13px] font-semibold text-brand-ink transition hover:brightness-105"
-        >
-          <IconDice className="h-4 w-4" />
+        </Button>
+        <Button size="lg" onClick={onStart} className="flex-[1.3]">
+          <IconDice />
           随机来一个
-          <IconArrowRight className="h-3.5 w-3.5 opacity-70" />
-        </button>
+          <IconArrowRight className="size-3.5 opacity-70" />
+        </Button>
       </footer>
     </Modal>
   );

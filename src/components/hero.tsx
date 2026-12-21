@@ -2,6 +2,7 @@
 
 import { IconArrowRight, IconDice, IconFlame } from "./icons";
 import { DailyRankCard } from "./daily-rank";
+import { Button } from "@/components/ui/button";
 
 type Props = {
   todayDone: number;
@@ -71,25 +72,21 @@ export function Hero({
           </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
+            <Button
+              size="xl"
               onClick={onPick}
-              className="group inline-flex h-12 items-center gap-2.5 rounded-full bg-brand-solid pl-5 pr-6 text-[15px] font-semibold text-brand-ink shadow-[0_14px_30px_-14px_rgba(226,85,43,0.9)] transition hover:brightness-105 active:scale-[0.985]"
+              className="group shadow-[0_14px_30px_-14px_rgba(226,85,43,0.9)]"
             >
-              <IconDice className="h-[18px] w-[18px] transition-transform duration-300 group-hover:-rotate-12" />
+              <IconDice className="transition-transform duration-300 group-hover:-rotate-12" />
               随机来一个
               <kbd className="ml-0.5 hidden rounded-md border border-white/25 bg-white/10 px-1.5 py-0.5 font-sans text-[10px] font-medium text-white/75 transition group-hover:border-white/40 sm:inline">
                 R
               </kbd>
-            </button>
-            <button
-              type="button"
-              onClick={onOpenAchievements}
-              className="inline-flex h-12 items-center gap-2 rounded-full border border-line bg-raised px-5 text-[15px] font-medium text-ink transition hover:border-line-strong hover:bg-sunken/60 active:scale-[0.985]"
-            >
+            </Button>
+            <Button variant="outline" size="xl" onClick={onOpenAchievements}>
               我的成就
-              <IconArrowRight className="h-4 w-4 text-ink-faint" />
-            </button>
+              <IconArrowRight className="text-ink-faint" />
+            </Button>
           </div>
 
           <dl className="mt-8 flex flex-wrap items-baseline gap-x-5 gap-y-3 text-[13px] sm:gap-x-7">

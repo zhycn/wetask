@@ -8,6 +8,7 @@ import { buildShareText, renderShareCard } from "@/lib/share-card";
 import { formatDateLabel } from "@/lib/date";
 import { parseLocalTasks, type LocalTaskState } from "@/lib/local-tasks";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { Modal } from "./modal";
 import { SharePreview } from "./share-preview";
 import {
@@ -207,14 +208,9 @@ export function AchievementSheet({
               只保存在当前浏览器
             </p>
           </div>
-          <button
-            type="button"
-            onClick={closeSheet}
-            aria-label="关闭成就面板"
-            className="grid h-8 w-8 place-items-center rounded-full text-ink-faint transition hover:bg-sunken hover:text-ink"
-          >
-            <IconClose className="h-4 w-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={closeSheet} aria-label="关闭成就面板">
+            <IconClose />
+          </Button>
         </header>
 
         <div className="flex-1 overflow-y-auto overscroll-contain px-5 pt-5 pb-6">
@@ -230,13 +226,9 @@ export function AchievementSheet({
               <p className="mx-auto mt-1.5 max-w-[260px] text-[12.5px] leading-relaxed text-ink-soft">
                 完成第一个微任务，这里就会开始记录你的连续天数、领域分布和投入时间。
               </p>
-              <button
-                type="button"
-                onClick={onPick}
-                className="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-brand-solid px-5 text-[13px] font-semibold text-brand-ink"
-              >
+              <Button size="md" onClick={onPick} className="mt-6">
                 先来一个微任务
-              </button>
+              </Button>
             </div>
           ) : (
             <>
@@ -533,33 +525,36 @@ export function AchievementSheet({
                     <p className="flex-1 pl-1 text-[11.5px] leading-snug text-ink-soft">
                       清空后，「{workspaceName ?? "当前空间"}」内的所有打卡记录都会消失，无法恢复。
                     </p>
-                    <button
-                      type="button"
+                    <Button
+                      variant="destructive"
+                      size="sm"
                       onClick={() => {
                         onReset();
                         setConfirmReset(false);
                       }}
-                      className="h-8 shrink-0 rounded-full bg-red-600 px-3 text-[11.5px] font-semibold text-white"
+                      className="shrink-0"
                     >
                       确认清空
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={() => setConfirmReset(false)}
-                      className="h-8 shrink-0 rounded-full px-2 text-[11.5px] text-ink-soft hover:bg-sunken"
+                      className="shrink-0"
                     >
                       取消
-                    </button>
+                    </Button>
                   </div>
                 ) : (
-                  <button
-                    type="button"
+                  <Button
+                    variant="destructive-ghost"
+                    size="xs"
                     onClick={() => setConfirmReset(true)}
-                    className="mx-auto flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] text-ink-faint transition hover:text-red-600 dark:hover:text-red-400"
+                    className="mx-auto text-[11.5px]"
                   >
-                    <IconTrash className="h-3.5 w-3.5" />
+                    <IconTrash />
                     清空当前空间记录
-                  </button>
+                  </Button>
                 )}
                 <p className="mt-3 text-center text-[11px] leading-relaxed text-ink-faint">
                   数据只保存在当前浏览器，换设备或清理缓存会丢失。
@@ -574,22 +569,18 @@ export function AchievementSheet({
               <span className="text-[10.5px] text-ink-faint">换设备、换浏览器时用得上</span>
             </div>
             <div className="mt-2.5 flex gap-2">
-              <button
-                type="button"
-                onClick={handleExport}
-                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full border border-line bg-raised text-[12px] font-medium text-ink transition hover:border-line-strong"
-              >
-                <IconDownload className="h-3.5 w-3.5" />
+              <Button variant="outline" onClick={handleExport} className="flex-1 text-[12px]">
+                <IconDownload />
                 导出备份
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => fileRef.current?.click()}
-                className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full border border-line bg-raised text-[12px] font-medium text-ink transition hover:border-line-strong"
+                className="flex-1 text-[12px]"
               >
-                <IconUpload className="h-3.5 w-3.5" />
+                <IconUpload />
                 导入备份
-              </button>
+              </Button>
               <input
                 ref={fileRef}
                 type="file"
@@ -604,24 +595,26 @@ export function AchievementSheet({
         {!empty && (
           <footer className="shrink-0 border-t border-line bg-raised px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <div className="flex gap-2.5">
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="lg"
                 onClick={handleSave}
                 disabled={busy === "save"}
-                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-ink text-[13px] font-semibold text-paper transition hover:opacity-85 disabled:opacity-60"
+                className="flex-1"
               >
-                <IconDownload className="h-4 w-4" />
+                <IconDownload />
                 {busy === "save" ? "生成中…" : "生成分享图"}
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="outline"
+                size="lg"
                 onClick={handleCopy}
                 disabled={busy === "copy"}
-                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-line bg-raised text-[13px] font-medium text-ink transition hover:border-line-strong disabled:opacity-60"
+                className="flex-1"
               >
-                <IconCopy className="h-4 w-4" />
+                <IconCopy />
                 {busy === "copy" ? "复制中…" : "复制文案"}
-              </button>
+              </Button>
             </div>
           </footer>
         )}

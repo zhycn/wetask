@@ -14,6 +14,7 @@ import {
   type LocalTaskKind,
 } from "@/lib/local-tasks";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { IconClose, IconPencil, IconPlus, IconTrash } from "./icons";
 import { Modal } from "./modal";
 
@@ -140,14 +141,9 @@ export function LocalTaskDialog({
               : "只在今天出现；已完成的任务跨天后自动归档，未完成的会直接清空。"}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={closeDialog}
-          aria-label="关闭任务管理"
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-faint transition hover:bg-sunken hover:text-ink"
-        >
-          <IconClose className="h-4 w-4" />
-        </button>
+        <Button variant="ghost" size="icon" onClick={closeDialog} aria-label="关闭任务管理">
+          <IconClose />
+        </Button>
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
@@ -228,22 +224,14 @@ export function LocalTaskDialog({
           )}
 
           <div className="mt-2.5 flex gap-2">
-            <button
-              type="submit"
-              disabled={full}
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-brand-solid px-4 text-[12px] font-semibold text-brand-ink transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {editingId ? null : <IconPlus className="h-3.5 w-3.5" />}
+            <Button type="submit" disabled={full}>
+              {editingId ? null : <IconPlus />}
               {editingId ? "保存修改" : "添加任务"}
-            </button>
+            </Button>
             {editingId && (
-              <button
-                type="button"
-                onClick={resetForm}
-                className="h-9 rounded-full px-3 text-[12px] text-ink-soft hover:bg-raised"
-              >
+              <Button variant="ghost" onClick={resetForm}>
                 取消编辑
-              </button>
+              </Button>
             )}
           </div>
         </form>
@@ -288,22 +276,22 @@ export function LocalTaskDialog({
                           )}
                         </p>
                       </div>
-                      <button
-                        type="button"
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => beginEdit(task)}
                         aria-label={`编辑${task.title}`}
-                        className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-faint transition hover:bg-sunken hover:text-ink"
                       >
-                        <IconPencil className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
+                        <IconPencil />
+                      </Button>
+                      <Button
+                        variant="destructive-ghost"
+                        size="icon"
                         onClick={() => setConfirmingId(task.id)}
                         aria-label={`删除${task.title}`}
-                        className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-faint transition hover:bg-sunken hover:text-red-600 dark:hover:text-red-400"
                       >
-                        <IconTrash className="h-3.5 w-3.5" />
-                      </button>
+                        <IconTrash />
+                      </Button>
                     </div>
 
                     {confirming && (
@@ -313,20 +301,22 @@ export function LocalTaskDialog({
                             ? "删除后会移出任务池，但历史打卡统计会保留。"
                             : "确认删除这个任务？"}
                         </p>
-                        <button
-                          type="button"
+                        <Button
+                          variant="destructive"
+                          size="sm"
                           onClick={() => handleRemove(task)}
-                          className="h-8 shrink-0 rounded-full bg-red-600 px-3 text-[11.5px] font-semibold text-white"
+                          className="shrink-0"
                         >
                           确认删除
-                        </button>
-                        <button
-                          type="button"
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
                           onClick={() => setConfirmingId(null)}
-                          className="h-8 shrink-0 rounded-full px-2.5 text-[11.5px] text-ink-soft hover:bg-raised"
+                          className="shrink-0"
                         >
                           取消
-                        </button>
+                        </Button>
                       </div>
                     )}
                   </li>
@@ -338,13 +328,9 @@ export function LocalTaskDialog({
       </div>
 
       <footer className="flex shrink-0 border-t border-line px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <button
-          type="button"
-          onClick={closeDialog}
-          className="h-10 w-full rounded-full border border-line bg-raised text-[13px] font-medium text-ink transition hover:border-line-strong"
-        >
+        <Button variant="outline" size="md" onClick={closeDialog} className="w-full">
           完成
-        </button>
+        </Button>
       </footer>
     </Modal>
   );

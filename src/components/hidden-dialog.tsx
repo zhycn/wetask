@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { TaskList } from "@/data/types";
+import { Button } from "@/components/ui/button";
 import { Modal } from "./modal";
 import { IconClose, IconEyeOff, IconUndo } from "./icons";
 
@@ -45,14 +46,9 @@ export function HiddenDialog({ open, lists, hiddenIds, onClose, onUnhide, onUnhi
             这些任务不会再出现在随机抽取和清单里，放回去就恢复。
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="关闭已屏蔽列表"
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-ink-faint transition hover:bg-sunken hover:text-ink"
-        >
-          <IconClose className="h-4 w-4" />
-        </button>
+        <Button variant="ghost" size="icon" onClick={onClose} aria-label="关闭已屏蔽列表">
+          <IconClose />
+        </Button>
       </header>
 
       <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-4">
@@ -90,14 +86,15 @@ export function HiddenDialog({ open, lists, hiddenIds, onClose, onUnhide, onUnhi
                         </span>
                         <span className="num text-[10.5px] text-ink-faint">{task.estMin} 分钟</span>
                       </span>
-                      <button
-                        type="button"
+                      <Button
+                        variant="outline"
+                        size="xs"
                         onClick={() => onUnhide(task.id)}
-                        className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full border border-line px-2.5 text-[11px] font-medium text-ink-soft transition hover:border-line-strong hover:text-ink"
+                        className="shrink-0 text-ink-soft"
                       >
-                        <IconUndo className="h-3 w-3" />
+                        <IconUndo />
                         恢复
-                      </button>
+                      </Button>
                     </li>
                   ))}
                 </ul>
@@ -108,23 +105,14 @@ export function HiddenDialog({ open, lists, hiddenIds, onClose, onUnhide, onUnhi
       </div>
 
       <footer className="flex shrink-0 gap-2.5 border-t border-line px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <button
-          ref={finishRef}
-          type="button"
-          onClick={onClose}
-          className="inline-flex h-10 flex-1 items-center justify-center rounded-full border border-line bg-raised text-[13px] font-medium text-ink transition hover:border-line-strong"
-        >
+        <Button ref={finishRef} variant="outline" size="md" onClick={onClose} className="flex-1">
           完成
-        </button>
+        </Button>
         {groups.length > 0 && (
-          <button
-            type="button"
-            onClick={onUnhideAll}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-ink text-[13px] font-semibold text-paper transition hover:opacity-85"
-          >
-            <IconUndo className="h-3.5 w-3.5" />
+          <Button variant="secondary" size="md" onClick={onUnhideAll} className="flex-1">
+            <IconUndo />
             全部恢复
-          </button>
+          </Button>
         )}
       </footer>
     </Modal>

@@ -30,8 +30,8 @@ WeTask：67 个 3–25 分钟微任务的打卡站，纯前端。Next.js 16（Ap
 - 元数据路由（`manifest` / `robots` / `sitemap` / 图标 / 分享图）必须带 `export const dynamic = "force-static"`，否则 `output: "export"` 构建直接失败。
 - 不要重新引入 `cacheComponents`：它与 `output: "export"` 不兼容（构建报 `PPR cannot be enabled in export mode`）。
 - 打卡数据结构只保留一份真相（`days: { "YYYY-MM-DD": taskId[] }`），统计一律由 `src/lib/progress.ts` 推导，不新增冗余状态。
-- 新增第三方依赖前先说明理由，运行时依赖保持最小。阶段 0 已引入 shadcn/ui 所需的
-  `@base-ui/react`、`class-variance-authority`、`cn`（见 `docs/shadcn-phase-0.md`）；
+- 新增第三方依赖前先说明理由，运行时依赖保持最小。当前已引入 shadcn/ui 所需的
+  `@base-ui/react`、`class-variance-authority`、`cn`（见 `docs/shadcn-phase-1.md`）；
   不要用 `shadcn add --all`，新组件按实际场景逐个引入并记录构建体积变化。
 
 ## 常用命令

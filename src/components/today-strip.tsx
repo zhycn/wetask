@@ -1,6 +1,7 @@
 "use client";
 
 import type { MicroTask } from "@/data/types";
+import { Button } from "@/components/ui/button";
 import { IconArrowRight, IconCheck, IconClose } from "./icons";
 
 type CompletedTask = MicroTask & { listId: string; color: string };
@@ -32,12 +33,13 @@ export function TodayStrip({ tasks, onUndo, onOpenAchievements }: Props) {
         <ul className="flex items-center gap-1.5">
           {tasks.map((task) => (
             <li key={task.id} className="shrink-0">
-              <button
-                type="button"
+              <Button
+                variant="outline"
+                size="xs"
                 onClick={() => onUndo(task.id)}
                 aria-label={`撤销今日完成的「${task.title}」`}
                 title="点击撤销这一项"
-                className="group inline-flex max-w-55 items-center gap-1.5 rounded-full border border-line bg-paper px-2.5 py-1 text-[11.5px] text-ink-soft transition hover:border-line-strong hover:text-ink"
+                className="group h-auto max-w-55 gap-1.5 bg-paper px-2.5 py-1 text-[11.5px] text-ink-soft"
               >
                 <span
                   aria-hidden="true"
@@ -45,8 +47,8 @@ export function TodayStrip({ tasks, onUndo, onOpenAchievements }: Props) {
                   style={{ backgroundColor: task.color }}
                 />
                 <span className="truncate">{task.title}</span>
-                <IconClose className="h-3 w-3 shrink-0 opacity-50 transition group-hover:opacity-90" />
-              </button>
+                <IconClose className="shrink-0 opacity-50 transition group-hover:opacity-90" />
+              </Button>
             </li>
           ))}
         </ul>

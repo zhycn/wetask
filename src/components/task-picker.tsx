@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import type { MicroTask, TaskList } from "@/data/types";
+import { Button } from "@/components/ui/button";
 import { Modal } from "./modal";
 import { IconArrowRight, IconCheck, IconClose, IconDice, IconEyeOff, IconSparkle } from "./icons";
 import { withAlpha } from "@/lib/utils";
@@ -77,14 +78,9 @@ export function TaskPicker({
             <span aria-hidden="true">{pick?.list.icon ?? "✨"}</span>
             {pick ? pick.list.name : scopeLabel}
           </span>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="关闭"
-            className="-mr-1 grid h-8 w-8 place-items-center rounded-full text-ink-faint transition hover:bg-sunken hover:text-ink"
-          >
-            <IconClose className="h-4 w-4" />
-          </button>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="关闭" className="-mr-1">
+            <IconClose />
+          </Button>
         </div>
 
         {pick ? (
@@ -119,32 +115,29 @@ export function TaskPicker({
             </div>
 
             <div className="mt-7 flex gap-2.5">
-              <button
-                type="button"
-                onClick={onReroll}
-                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-line bg-raised text-[14px] font-medium text-ink transition hover:border-line-strong hover:bg-sunken/60 active:scale-[0.99]"
-              >
-                <IconDice className="h-4 w-4" />
+              <Button variant="outline" size="lg" onClick={onReroll} className="flex-1 text-[14px]">
+                <IconDice />
                 换一条
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                size="lg"
                 onClick={onComplete}
-                className="inline-flex h-11 flex-[1.35] items-center justify-center gap-2 rounded-full bg-brand-solid text-[14px] font-semibold text-brand-ink shadow-[0_12px_26px_-14px_rgba(226,85,43,0.95)] transition hover:brightness-105 active:scale-[0.99]"
+                className="flex-[1.35] text-[14px] shadow-[0_12px_26px_-14px_rgba(226,85,43,0.95)]"
               >
-                <IconCheck className="h-4 w-4" />
+                <IconCheck />
                 完成并打卡
-              </button>
+              </Button>
             </div>
 
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="xs"
               onClick={onHide}
-              className="mx-auto mt-3.5 flex w-fit items-center gap-1.5 rounded-full px-2 py-1 text-[11.5px] text-ink-faint transition hover:bg-sunken/60 hover:text-ink"
+              className="mx-auto mt-3.5 gap-1.5 text-[11.5px] text-ink-faint hover:bg-sunken/60"
             >
-              <IconEyeOff className="h-3.5 w-3.5" />
+              <IconEyeOff className="size-3.5" />
               不感兴趣，移出任务池
-            </button>
+            </Button>
           </>
         ) : (
           <>
@@ -158,31 +151,29 @@ export function TaskPicker({
               可能今天的都做完了，也可能被屏蔽了。去任务池换个领域或放宽筛选，也可以把屏蔽的任务放回来。
             </p>
             <div className="mt-7 flex gap-2.5">
-              <button
-                type="button"
-                onClick={onBrowse}
-                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-brand-solid text-[14px] font-semibold text-brand-ink"
-              >
+              <Button size="lg" onClick={onBrowse} className="flex-1 text-[14px]">
                 去任务池看看
-                <IconArrowRight className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
+                <IconArrowRight />
+              </Button>
+              <Button
+                variant="outline"
+                size="lg"
                 onClick={onOpenAchievements}
-                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-line bg-raised text-[14px] font-medium text-ink transition hover:border-line-strong"
+                className="flex-1 text-[14px]"
               >
                 看我的成就
-              </button>
+              </Button>
             </div>
             {hiddenCount > 0 && (
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="xs"
                 onClick={onOpenHidden}
-                className="mx-auto mt-3.5 flex w-fit items-center gap-1.5 rounded-full px-2 py-1 text-[11.5px] text-ink-faint transition hover:bg-sunken/60 hover:text-ink"
+                className="mx-auto mt-3.5 gap-1.5 text-[11.5px] text-ink-faint hover:bg-sunken/60"
               >
-                <IconEyeOff className="h-3.5 w-3.5" />
+                <IconEyeOff className="size-3.5" />
                 查看已屏蔽的 {hiddenCount} 项
-              </button>
+              </Button>
             )}
           </>
         )}
