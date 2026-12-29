@@ -8,6 +8,7 @@ import type { MicroTask, TaskList } from "./types";
 
 /**
  * 任务池汇总。新增或调整内容时，同步更新 tests/data.test.ts 和 README 中的领域、任务数量与 id 约定。
+ * 内容面向二年级（约 7–8 岁）：每条都要是能坐下就做、做完能看见的小事，而不是「按时睡觉」这类持续状态。
  */
 export const taskLists: TaskList[] = [study, fitness, life, focus, create, family];
 export const BUILTIN_LIST_IDS = taskLists.map((list) => list.id);

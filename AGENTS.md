@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## 项目是什么
 
-WeTask：67 个 3–25 分钟微任务的打卡站，纯前端。Next.js 16（App Router）静态导出到 `out/`，由 GitHub Pages 托管在 `/wetask/` 子路径。没有后端、没有账号，打卡记录只写 `localStorage`。
+WeTask：103 个 3–25 分钟微任务的打卡站，纯前端。Next.js 16（App Router）静态导出到 `out/`，由 GitHub Pages 托管在 `/wetask/` 子路径。没有后端、没有账号，打卡记录只写 `localStorage`。
 
 ## 分层规则
 
@@ -47,7 +47,7 @@ npm run test         # node:test + tsx 单元测试（tests/）
 ```
 
 格式化与样式分别由 Prettier、markdownlint-cli2 负责，不要手工对齐或为了绕开检查改配置。
-新增或调整任务 / 领域时，同步更新 `tests/data.test.ts` 里的 `ID_PREFIXES`、6 / 67 断言与连续 id 约定，以及 README 里的数量；页面与元数据文案中的数量由 `totalTaskCount` / `taskLists.length` 自动生成。单元测试覆盖 `src/lib/` 的纯函数与 `src/data/` 的数据约束。
+新增或调整任务 / 领域时，同步更新 `tests/data.test.ts` 里的 `ID_PREFIXES`、6 / 103 断言与连续 id 约定，以及 README 里的数量；页面与元数据文案中的数量由 `totalTaskCount` / `taskLists.length` 自动生成。单元测试覆盖 `src/lib/` 的纯函数与 `src/data/` 的数据约束。
 
 ## 分支与发布
 
