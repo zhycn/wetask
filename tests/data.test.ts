@@ -12,10 +12,10 @@ const ID_PREFIXES: Record<string, string> = {
   family: "family",
 };
 
-test("任务池与 README 宣称的 6 个领域、67 个任务一致", () => {
+test("任务池与 README 宣称的 6 个领域、103 个任务一致", () => {
   assert.equal(taskLists.length, 6);
-  assert.equal(totalTaskCount, 67);
-  assert.equal(allTasks.length, 67);
+  assert.equal(totalTaskCount, 103);
+  assert.equal(allTasks.length, 103);
   assert.deepEqual(new Set(taskLists.map((list) => list.id)), new Set(Object.keys(ID_PREFIXES)));
 });
 

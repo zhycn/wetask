@@ -257,7 +257,7 @@ test("运行时目录：活跃列表含常驻空卡，统计含归档，全面�
   assert.equal(catalog.activeLists.length, 8);
   assert.equal(catalog.filterLists.length, 6);
   assert.equal(catalog.statsLists.length, 7);
-  assert.equal(catalog.totalKnown, 68);
+  assert.equal(catalog.totalKnown, 104);
   assert.equal(catalog.taskIndex[id]?.listName, "自定义");
   const progress = toggleTask(emptyProgress(), id, TODAY);
   const stats = computeStats(progress, catalog.catalogTasks, TODAY);
